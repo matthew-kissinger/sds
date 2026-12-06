@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.11.2] - 2026-12-06
+
+### Fixed
+
+- Solo times can show a labeled saved leaderboard if the live read takes
+  more than a second. The live read keeps going so it can refresh that copy.
+- On a slow first load, the Times panel starts one backup read after two
+  seconds and gives both reads five seconds total.
+
 ## [3.11.1] - 2026-12-06
 
 ### Fixed
