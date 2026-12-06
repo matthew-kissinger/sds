@@ -28,7 +28,8 @@ import {
 } from './d1';
 // Score partitions include the v3 clean-room field without adding it to the
 // version 2 simulation scene registry.
-import { isKnownScoreScene } from './scorePartitions';
+import { isKnownScoreScene, V3_SCORE_SCENE_ID, V3_RANKED_COUNTS } from './scorePartitions';
+import { cachedPublicLeaderboard } from './leaderboardCache';
 // Cycle 86 Phase 2: /api/event prop caps + always-valid-JSON encoding. Kept
 // in their own module: the Workers runtime treats every export of THIS entry
 // module as a handler, and an exported const number fails startup.
@@ -438,27 +439,30 @@ export default {
         const sceneId = url.searchParams.get('scene');
         if (!sceneId) return err('scene_required', 400, cors);
         if (!isKnownScoreScene(sceneId)) return err('unknown_scene', 400, cors);
-        const sheepCountRaw = url.searchParams.get('sheepCount');
-        const sheepCount = sheepCountRaw ? Number(sheepCountRaw) : undefined;
+        const count = Number(url.searchParams.get('sheepCount'));
+        const sheepCount = Number.isFinite(count) && count > 0 ? count : undefined;
         // Cycle 67 P7: survival co-op boards partition by party_size.
         const partySizeRaw = url.searchParams.get('partySize');
         const partySize = partySizeRaw ? Number(partySizeRaw) : undefined;
-        // Absent week is the all-time board, byte-identical to before.
         // current is the worker clock. An ISO week is that Monday UTC.
         const weekRaw = url.searchParams.get('week');
         const week = weekRaw === null ? null : resolveWeek(weekRaw, Date.now());
         if (weekRaw !== null && week === null) return err('invalid week', 400, cors);
-        const entries = await getLeaderboard(env.DB, mode, limit, {
-          sceneId,
-          sheepCount: Number.isFinite(sheepCount) && (sheepCount as number) > 0 ? sheepCount : undefined,
-          partySize: Number.isFinite(partySize) && (partySize as number) > 0 ? partySize : undefined,
-          ...(week ? { submittedFrom: week.start, submittedBefore: week.end } : {}),
-        });
-        return json(
-          week ? { entries, week: week.token, weekLabel: week.label } : { entries },
-          200,
-          cors,
-        );
+        const readBoard = async () => {
+          const entries = await getLeaderboard(env.DB, mode, limit, {
+            sceneId,
+            sheepCount,
+            partySize: Number.isFinite(partySize) && (partySize as number) > 0 ? partySize : undefined,
+            ...(week ? { submittedFrom: week.start, submittedBefore: week.end } : {}),
+          });
+          return json(week ? { entries, week: week.token, weekLabel: week.label } : { entries }, 200, cors);
+        };
+        if (mode === 'solo' && sceneId === V3_SCORE_SCENE_ID && limit === 10
+            && sheepCount !== undefined && V3_RANKED_COUNTS.includes(sheepCount)
+            && (weekRaw === null || weekRaw === 'current')) {
+          return await cachedPublicLeaderboard(ctx, url.origin, sheepCount, week?.token, readBoard);
+        }
+        return await readBoard();
       }
 
       if (path === '/api/leaderboards' && method === 'GET') {

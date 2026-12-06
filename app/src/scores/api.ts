@@ -41,7 +41,8 @@ async function responseJson(response: Response): Promise<Record<string, unknown>
   let body: Record<string, unknown> = {};
   try {
     body = await response.json() as Record<string, unknown>;
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
     // A proxy error page is still represented by its HTTP status below.
   }
   if (!response.ok) {
@@ -57,18 +58,28 @@ export interface ScoreApi {
   register(stored?: { readonly persistentId: string; readonly authSecret: string }): Promise<RegisterReceipt>;
   rename(token: string, displayName: string): Promise<PlayerProfile>;
   submit(token: string, flockSize: FlockSize, seconds: number): Promise<SubmitReceipt | void>;
-  leaderboard(flockSize: FlockSize, week?: string): Promise<LeaderboardPage>;
+  leaderboard(flockSize: FlockSize, week?: string, options?: {
+    readonly limit?: number;
+    readonly signal?: AbortSignal;
+  }): Promise<LeaderboardPage>;
   myRuns(token: string): Promise<PlayerRun[]>;
 }
 
+const BOARD_RETRY_TIMEOUT_MS = 5_000;
+
 export function createScoreApi(base: string, fetcher: Fetcher = fetch, requestTimeoutMs = 8_000): ScoreApi {
-  const request = async (url: string, init?: RequestInit) => {
+  const request = async (url: string, init?: RequestInit, timeoutMs = requestTimeoutMs) => {
     const controller = new AbortController();
-    const timeout = globalThis.setTimeout(() => controller.abort(), requestTimeoutMs);
+    const signal = init?.signal;
+    const abort = () => controller.abort();
+    if (signal?.aborted) abort();
+    signal?.addEventListener('abort', abort, { once: true });
+    const timeout = globalThis.setTimeout(abort, timeoutMs);
     try {
       return await responseJson(await fetcher(url, { ...init, signal: controller.signal }));
     } finally {
       globalThis.clearTimeout(timeout);
+      signal?.removeEventListener('abort', abort);
     }
   };
 
@@ -163,15 +174,21 @@ export function createScoreApi(base: string, fetcher: Fetcher = fetch, requestTi
       });
     },
 
-    async leaderboard(flockSize, week) {
+    async leaderboard(flockSize, week, { limit = 100, signal } = {}) {
       const query = new URLSearchParams({
         mode: 'solo',
         scene: SCORE_SCENE_ID,
         sheepCount: String(flockSize),
-        limit: '100',
+        limit: String(limit),
       });
       if (week) query.set('week', week);
-      const receipt = await request(`${base}/api/leaderboard?${query}`);
+      const url = `${base}/api/leaderboard?${query}`;
+      const receipt = await request(url, { signal }).catch((error: unknown) => {
+        // A stalled public GET can be repeated safely. A closed panel or a tab
+        // change cancels the read, including a retry that has already started.
+        if (signal?.aborted || !(error instanceof DOMException && error.name === 'AbortError')) throw error;
+        return request(url, { signal }, Math.min(requestTimeoutMs, BOARD_RETRY_TIMEOUT_MS));
+      });
       if (!Array.isArray(receipt.entries)) throw new ScoreApiError(502, 'leaderboard entries absent');
       const entries = receipt.entries.flatMap((value): LeaderboardEntry[] => {
         const raw = (value ?? {}) as Record<string, unknown>;

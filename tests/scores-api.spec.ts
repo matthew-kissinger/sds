@@ -71,4 +71,43 @@ describe('score API boundary', () => {
       name: 'AbortError',
     });
   });
+
+  it('retries one timed-out public read with the same flock, week and limit', async () => {
+    const urls: string[] = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      urls.push(String(input));
+      if (urls.length === 1) {
+        await new Promise<void>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true });
+        });
+      }
+      return Response.json({ entries: [], week: '2026-W49', weekLabel: '30 Nov' });
+    };
+    const api = createScoreApi('https://scores.test', fetcher, 5);
+
+    await expect(api.leaderboard(200, 'current', { limit: 10 })).resolves.toMatchObject({
+      entries: [], week: '2026-W49',
+    });
+    const url = 'https://scores.test/api/leaderboard?mode=solo&scene=field-v3&sheepCount=200&limit=10&week=current';
+    expect(urls).toEqual([url, url]);
+  });
+
+  it('does not retry when the caller cancels the read', async () => {
+    let attempts = 0;
+    const fetcher: typeof fetch = async (_input, init) => {
+      attempts++;
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true });
+      });
+    };
+    const controller = new AbortController();
+    const pending = createScoreApi('https://scores.test', fetcher).leaderboard(75, undefined, {
+      signal: controller.signal,
+    });
+
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(attempts).toBe(1);
+  });
 });

@@ -204,8 +204,10 @@ describe('scores controller', () => {
       async rename() { return freshReceipt.playerProfile; },
       async submit() {},
       async myRuns() { return []; },
-      async leaderboard(flockSize) {
+      async leaderboard(flockSize, week, options) {
         expect(flockSize).toBe(75);
+        expect(week).toBeUndefined();
+        expect(options?.limit).toBe(10);
         return { entries: [{
           rank: 1, persistentId: 'pid-fast', displayName: 'SwiftShepherd',
           fullName: 'SwiftShepherd#0001', scoreSeconds: 64.25,
