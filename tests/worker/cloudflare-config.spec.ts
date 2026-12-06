@@ -66,19 +66,23 @@ describe('cloudflare.config.ts says what wrangler.toml says', () => {
     // so neither declares one. wrangler.toml is read by the D1 scripts and
     // by the wrangler-built tags, never by this deploy.
     expect(cf('production').domains).toEqual(['sheepdogsim.com']);
-    expect(cf('production').triggers).toBeUndefined();
+    expect(cf('production').triggers.filter((trigger: { type: string }) => trigger.type === 'fetch')).toEqual([]);
     expect(wrangler().routes ?? []).toEqual([]);
   });
 
-  it('binds the D1, the assets and the JWT secret, and nothing else', () => {
+  it('binds the D1, assets, R2 bucket and JWT secret, and schedules the publisher', () => {
     for (const [, worker, config] of PAIRS) {
       const [d1] = config.d1_databases;
+      const [r2] = config.r2_buckets;
       expect(worker.env).toEqual({
         ASSETS: { type: 'assets' },
         DB: { type: 'd1', name: d1.database_name, id: d1.database_id },
+        LEADERBOARD_SNAPSHOTS: { type: 'r2', name: r2.bucket_name },
         JWT_SECRET: { type: 'secret' },
       });
       expect(config.assets.binding).toBe('ASSETS');
+      expect(r2.binding).toBe('LEADERBOARD_SNAPSHOTS');
+      expect(worker.triggers).toEqual(config.triggers.crons.map((schedule: string) => ({ type: 'scheduled', schedule })));
     }
   });
 

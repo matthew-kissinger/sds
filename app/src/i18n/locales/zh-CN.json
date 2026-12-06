@@ -236,6 +236,8 @@
   "times.mineCaption": "你完成的每一局，按羊群规模分组。",
   "times.board": "排行榜",
   "times.allTime": "总榜",
+  "times.published": "排行榜发布时间：{time}",
+  "times.weekUpdating": "本周排行榜正在更新。",
   "times.thisWeek": "本周",
   "times.captionAll": "{count} 只羊的最快成绩。",
   "times.captionWeek": "本周，{count} 只羊。",

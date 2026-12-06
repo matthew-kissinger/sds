@@ -236,6 +236,8 @@
   "times.mineCaption": "Todas las partidas que has terminado, por tamaño de rebaño.",
   "times.board": "Clasificación",
   "times.allTime": "Histórico",
+  "times.published": "Clasificación publicada el {time}.",
+  "times.weekUpdating": "La clasificación de esta semana se está actualizando.",
   "times.thisWeek": "Esta semana",
   "times.captionAll": "Partidas más rápidas con {count} ovejas.",
   "times.captionWeek": "Esta semana, con {count} ovejas.",

@@ -236,6 +236,8 @@
   "times.mineCaption": "Jeder Lauf, den du beendet hast, nach Herdengröße.",
   "times.board": "Bestenliste",
   "times.allTime": "Gesamt",
+  "times.published": "Bestenliste veröffentlicht am {time}.",
+  "times.weekUpdating": "Die Bestenliste für diese Woche wird aktualisiert.",
   "times.thisWeek": "Diese Woche",
   "times.captionAll": "Schnellste Läufe mit {count} Schafen.",
   "times.captionWeek": "Diese Woche, mit {count} Schafen.",

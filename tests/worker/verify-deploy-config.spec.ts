@@ -136,9 +136,11 @@ const cfWorker = () => ({
   workersDev: true,
   previewUrls: false,
   domains: ['sheepdogsim.com'],
+  triggers: [{ type: 'scheduled', schedule: '*/10 * * * *' }],
   env: {
     ASSETS: { type: 'assets' },
     DB: { type: 'd1', name: 'sds-db', id: PRODUCTION_D1 },
+    LEADERBOARD_SNAPSHOTS: { type: 'r2', name: 'sds-leaderboard-snapshots' },
     JWT_SECRET: { type: 'secret' },
   },
   manifest: { type: 'partial', mainModule: 'index.js', modules: {} },

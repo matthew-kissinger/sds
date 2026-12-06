@@ -255,6 +255,8 @@
   "times.mineCaption": "Все твои завершённые забеги по размеру стада.",
   "times.board": "Таблица",
   "times.allTime": "За всё время",
+  "times.published": "Таблица лидеров опубликована {time}.",
+  "times.weekUpdating": "Таблица лидеров за эту неделю обновляется.",
   "times.thisWeek": "Эта неделя",
   "times.captionAll": "Самые быстрые забеги со стадом из {count} овец.",
   "times.captionWeek": "Эта неделя, стадо из {count} овец.",

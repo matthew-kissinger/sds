@@ -255,6 +255,8 @@
   "times.mineCaption": "Setiap larian yang anda tamatkan, mengikut saiz kawanan.",
   "times.board": "Papan pendahulu",
   "times.allTime": "Sepanjang masa",
+  "times.published": "Papan kedudukan diterbitkan pada {time}.",
+  "times.weekUpdating": "Papan kedudukan minggu ini sedang dikemas kini.",
   "times.thisWeek": "Minggu ini",
   "times.captionAll": "Larian terpantas dengan {count} ekor biri-biri.",
   "times.captionWeek": "Minggu ini, dengan {count} ekor biri-biri.",

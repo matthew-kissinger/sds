@@ -27,6 +27,8 @@ const PRODUCTION = {
   domains: ['sheepdogsim.com'],
   previewUrls: false,
   database: { name: 'sds-db', id: '513aa937-e60a-4fb6-b499-9f3814149e88' },
+  leaderboardBucket: 'sds-leaderboard-snapshots',
+  leaderboardCron: '*/10 * * * *',
 }
 const MIGRATIONS = [
   { tag: 'v1', new_sqlite_classes: ['RoomDO', 'LobbyDO'] },
@@ -74,7 +76,7 @@ export function checkBuildOutput(outputDir) {
   expect('observability', worker.observability, { enabled: true })
   expect('workersDev', worker.workersDev, true)
   expect('previewUrls', worker.previewUrls, expected.previewUrls)
-  expect('triggers', worker.triggers ?? [], expected.routes.map(({ pattern, zone_name }) => ({ type: 'fetch', pattern, zone: zone_name })))
+  expect('triggers', worker.triggers ?? [], [{ type: 'scheduled', schedule: expected.leaderboardCron }])
   expect('domains', worker.domains ?? [], expected.domains)
   // The applied v1/v2 history deleted every Durable Object class; the exports
   // map carries live classes only, so there must be none.
@@ -82,6 +84,7 @@ export function checkBuildOutput(outputDir) {
   expect('env', worker.env, {
     ASSETS: { type: 'assets' },
     DB: { type: 'd1', name: expected.database.name, id: expected.database.id },
+    LEADERBOARD_SNAPSHOTS: { type: 'r2', name: expected.leaderboardBucket },
     JWT_SECRET: { type: 'secret' },
   })
   expect('assets', worker.assets, { notFoundHandling: '404-page', runWorkerFirst: ['/api/*', '/c/*'] })

@@ -246,6 +246,9 @@ export function createScoreApi(base: string, fetcher: Fetcher = fetch, requestTi
       return {
         entries,
         ...(receipt.snapshot === true ? { snapshot: true } : {}),
+        ...(typeof receipt.publishedAt === 'number' && Number.isFinite(receipt.publishedAt)
+          ? { publishedAt: receipt.publishedAt } : {}),
+        ...(receipt.updating === true ? { updating: true } : {}),
         ...(typeof receipt.week === 'string' ? { week: receipt.week } : {}),
         ...(typeof receipt.weekLabel === 'string' ? { weekLabel: receipt.weekLabel } : {}),
       };

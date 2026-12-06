@@ -75,6 +75,15 @@ settles are in `docs/history/status-log.md`.
 
 ## Master plan - agreed 2026-10-16, decisions settled the same day
 
+### Owner-directed public leaderboard reliability - 2026-12-06
+
+The owner authorized implementation and deployment of a private R2 bucket and
+scheduled publisher for the six public `field-v3` solo top-ten boards. A new
+edge can read the published copy during a D1 stall. On the UTC week boundary,
+the client shows an updating state when neither a current-week copy nor a
+timely live result exists. The production D1 binding, score writes, and ranks
+remain on their current paths.
+
 ### Owner-directed removal of preview and staging - 2026-11-05
 
 The owner removed the per-pull-request preview Worker and the multiplayer

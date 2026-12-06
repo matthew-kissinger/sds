@@ -42,6 +42,9 @@ run_worker_first = ["/api/*", "/c/*"]
 [observability]
 enabled = true
 
+[triggers]
+crons = ["*/10 * * * *"]
+
 # Durable Object class history. The version 2 multiplayer classes were created
 # by v1 and retired by v2 in Release 1, which deletes the classes and their
 # stored room state. Both entries stay: migrations are an append-only history
@@ -63,6 +66,10 @@ deleted_classes = ["RoomDO", "LobbyDO"]
 binding = "DB"
 database_name = "sds-db"
 database_id = "513aa937-e60a-4fb6-b499-9f3814149e88"
+
+[[r2_buckets]]
+binding = "LEADERBOARD_SNAPSHOTS"
+bucket_name = "sds-leaderboard-snapshots"
 
 # No routes. sheepdogsim.com is this Worker's Custom Domain, declared in
 # app/cloudflare.config.ts and published by `cf deploy`; wrangler has no part

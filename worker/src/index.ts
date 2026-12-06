@@ -30,6 +30,7 @@ import {
 // version 2 simulation scene registry.
 import { isKnownScoreScene, V3_SCORE_SCENE_ID, V3_RANKED_COUNTS } from './scorePartitions';
 import { cachedPublicLeaderboard } from './leaderboardCache';
+import { publishLeaderboardSnapshot, readPublishedBoard } from './leaderboardSnapshot';
 // Cycle 86 Phase 2: /api/event prop caps + always-valid-JSON encoding. Kept
 // in their own module: the Workers runtime treats every export of THIS entry
 // module as a handler, and an exported const number fails startup.
@@ -51,6 +52,7 @@ interface Env {
   // path is answered by the asset layer; ASSETS is how a card reads a plate.
   ASSETS: Fetcher;
   DB: D1Database;
+  LEADERBOARD_SNAPSHOTS?: R2Bucket;
   JWT_SECRET: string;
   // Cycle 35 Phase 2: optional admin secret for /api/score-errors readout.
   // When unbound, the route 404s (no admin surface exposed).
@@ -210,6 +212,10 @@ async function extractToken(request: Request, env: Env, body: any): Promise<any 
 }
 
 export default {
+  async scheduled(event: ScheduledController, env: Env): Promise<void> {
+    if (!env.LEADERBOARD_SNAPSHOTS) throw new Error('Leaderboard snapshot bucket is unbound');
+    await publishLeaderboardSnapshot(env.LEADERBOARD_SNAPSHOTS, env.DB, event.scheduledTime);
+  },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -446,8 +452,11 @@ export default {
         const partySize = partySizeRaw ? Number(partySizeRaw) : undefined;
         // current is the worker clock. An ISO week is that Monday UTC.
         const weekRaw = url.searchParams.get('week');
-        const week = weekRaw === null ? null : resolveWeek(weekRaw, Date.now());
+        const now = Date.now();
+        const week = weekRaw === null ? null : resolveWeek(weekRaw, now);
         if (weekRaw !== null && week === null) return err('invalid week', 400, cors);
+        const boardBody = (entries: Awaited<ReturnType<typeof getLeaderboard>>) =>
+          week ? { entries, week: week.token, weekLabel: week.label } : { entries };
         const readBoard = async () => {
           const entries = await getLeaderboard(env.DB, mode, limit, {
             sceneId,
@@ -455,12 +464,25 @@ export default {
             partySize: Number.isFinite(partySize) && (partySize as number) > 0 ? partySize : undefined,
             ...(week ? { submittedFrom: week.start, submittedBefore: week.end } : {}),
           });
-          return json(week ? { entries, week: week.token, weekLabel: week.label } : { entries }, 200, cors);
+          return json(boardBody(entries), 200, cors);
         };
         if (mode === 'solo' && sceneId === V3_SCORE_SCENE_ID && limit === 10
             && sheepCount !== undefined && V3_RANKED_COUNTS.includes(sheepCount)
             && (weekRaw === null || weekRaw === 'current')) {
-          return await cachedPublicLeaderboard(ctx, url.origin, sheepCount, week?.token, readBoard);
+          const bucket = env.LEADERBOARD_SNAPSHOTS;
+          return await cachedPublicLeaderboard(ctx, url.origin, sheepCount, week?.token, readBoard, bucket ? {
+            async read() {
+              const saved = await readPublishedBoard(bucket, sheepCount, week, now);
+              if (saved?.kind === 'rollover') return 'rollover';
+              if (!saved) return;
+              return {
+                response: json({ ...boardBody(saved.entries), snapshot: true, publishedAt: saved.publishedAt }, 200, cors),
+                publishedAt: saved.publishedAt,
+              };
+            },
+            updating: week ? () => json({ ...boardBody([]), updating: true }, 200, cors) : undefined,
+            atRollover: week !== null && now - week.start < 600_000,
+          } : undefined);
         }
         return await readBoard();
       }

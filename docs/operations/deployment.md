@@ -72,6 +72,18 @@ the script settings API then reported Workers Logs enabled on `sds-realtime`.
 
 There is exactly one way the game reaches players.
 
+**3.11.3 public solo leaderboards, owner-authorized 2026-12-06.** The game
+Worker binds the private R2 bucket `sds-leaderboard-snapshots` as
+`LEADERBOARD_SNAPSHOTS`. Its ten-minute UTC cron publishes the six public
+top-ten boards to `public-solo-top-ten-v1.json` in one conditional write.
+The object contains the same public fields as the existing board response,
+the resolved ISO week and the publication time. Seed all six boards in the
+bucket before the first tagged deployment. A failed batch leaves the object
+untouched. The public endpoint reports `r2` or `d1` in `Server-Timing`
+when filling the edge cache. A fresh edge hit needs neither service.
+`leaderboard_snapshot_published` in Workers Logs records successful scheduled
+publications. Keep the bucket private and retain it across a code rollback.
+
 `Deploy` (`.github/workflows/deploy.yml`) runs when an annotated `v*` tag is
 pushed, and keeps a `workflow_dispatch` escape hatch that takes a full
 40-character commit SHA for redeploying an older commit. Either way it:
