@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.11.1] - 2026-12-06
+
+### Fixed
+
+- Solo times loads only the ten rows shown and retries a stalled read once.
+  Returning to another board cancels the previous read. Cloudflare can reuse
+  the public top ten for 30 seconds, and the database looks up each player's
+  name after calculating their best time.
+- Renderer startup uses the supported shadow-map type and omits the GPU
+  preference that Chromium ignores on Windows.
+
+### Changed
+
+- The title links to Midnight Zone in the Instrukt Labs row.
+
 ## [3.11.0] - 2026-11-27
 
 ### Added
