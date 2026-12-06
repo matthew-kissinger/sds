@@ -243,6 +243,7 @@
   "times.thatWeek": "Minggu itu",
   "times.weekOf": "minggu mulai {date}",
   "times.listLabel": "Catatan waktu solo {count} domba",
+  "times.snapshot": "Menampilkan papan peringkat tersimpan saat hasil terbaru tidak tersedia.",
   "times.previousWeek": "Minggu sebelumnya",
   "mine.finished.one": "{count} putaran selesai",
   "mine.finished.other": "{count} putaran selesai",

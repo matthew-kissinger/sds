@@ -243,6 +243,7 @@
   "times.thatWeek": "Esa semana",
   "times.weekOf": "semana del {date}",
   "times.listLabel": "Tiempos en solitario con {count} ovejas",
+  "times.snapshot": "Se muestra una clasificación guardada mientras los tiempos actuales no están disponibles.",
   "times.previousWeek": "Semana anterior",
   "mine.finished.one": "{count} partida terminada",
   "mine.finished.other": "{count} partidas terminadas",

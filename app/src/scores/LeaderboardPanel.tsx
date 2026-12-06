@@ -156,9 +156,15 @@ export function LeaderboardPanel({
                     count: flockSize,
                   })}
             </p>
-            {status === 'loading' || status === 'offline' || entries.length === 0 ? (
-              <p className="herd-board-message" role="status">{message}</p>
-            ) : (
+            {message && (
+              <p
+                className={status === 'ready' && entries.length > 0 ? 'herd-board-caption' : 'herd-board-message'}
+                role="status"
+              >
+                {message}
+              </p>
+            )}
+            {status === 'ready' && entries.length > 0 && (
               <ol className="herd-board-list" aria-label={t('times.listLabel', { count: flockSize })}>
                 {entries.map((entry) => (
                   <li key={entry.persistentId}>

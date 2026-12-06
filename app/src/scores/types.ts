@@ -79,6 +79,7 @@ export interface SubmitReceipt {
 
 export interface LeaderboardPage {
   readonly entries: readonly LeaderboardEntry[];
+  readonly snapshot?: boolean;
   readonly week?: string;
   readonly weekLabel?: string;
 }

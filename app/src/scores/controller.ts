@@ -237,7 +237,7 @@ export function createScoresController(
           boardEntries: page.entries,
           boardWeek: page.week ?? null,
           boardWeekLabel: page.weekLabel ?? '',
-          boardMessage: empty,
+          boardMessage: page.snapshot ? translate('times.snapshot') : empty,
         });
       } catch {
         if (signal?.aborted || request !== boardRequest) return;

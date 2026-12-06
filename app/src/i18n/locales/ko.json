@@ -243,6 +243,7 @@
   "times.thatWeek": "해당 주",
   "times.weekOf": "{date} 주간",
   "times.listLabel": "양 {count}마리 솔로 기록",
+  "times.snapshot": "최신 기록을 불러올 수 없어 저장된 순위표를 표시합니다.",
   "times.previousWeek": "이전 주",
   "mine.finished.one": "완주 {count}회",
   "mine.finished.other": "완주 {count}회",

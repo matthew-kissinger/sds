@@ -243,6 +243,7 @@
   "times.thatWeek": "当周",
   "times.weekOf": "{date}起的一周",
   "times.listLabel": "{count} 只羊的单人成绩",
+  "times.snapshot": "暂时无法获取最新成绩，正在显示已保存的排行榜。",
   "times.previousWeek": "上一周",
   "mine.finished.one": "已完成 {count} 局",
   "mine.finished.other": "已完成 {count} 局",

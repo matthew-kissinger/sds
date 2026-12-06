@@ -7,36 +7,46 @@ import { createTestD1, sqliteAvailable, type TestD1 } from './helpers/d1-sqlite'
 
 describe.skipIf(!sqliteAvailable)('public leaderboard cache', () => {
   let database: TestD1;
-  let cache: Map<string, Response>;
+  let cache: Map<string, { bytes: ArrayBuffer; headers: Headers }>;
   let match: ReturnType<typeof vi.fn<(key: string) => Promise<Response | undefined>>>;
   let put: ReturnType<typeof vi.fn<(key: string, response: Response) => Promise<void>>>;
 
   beforeEach(() => {
     database = createTestD1();
     cache = new Map();
-    match = vi.fn(async (key: string) => cache.get(key)?.clone());
-    put = vi.fn(async (key: string, response: Response) => { cache.set(key, response); });
+    match = vi.fn(async (key: string) => {
+      const entry = cache.get(key);
+      return entry ? new Response(entry.bytes, { headers: entry.headers }) : undefined;
+    });
+    put = vi.fn(async (key: string, response: Response) => {
+      cache.set(key, { bytes: await response.arrayBuffer(), headers: response.headers });
+    });
     vi.stubGlobal('caches', { default: { match, put } });
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     database.close();
   });
 
-  async function board(query: string) {
-    const background: Promise<unknown>[] = [];
+  function requestBoard(query: string, background: Promise<unknown>[]) {
     const ctx = {
       waitUntil(promise: Promise<unknown>) { background.push(promise); },
       passThroughOnException() {},
     } as ExecutionContext;
-    const response = await worker.fetch(
+    return worker.fetch(
       new Request(`https://sds.test/api/leaderboard?${query}`),
       { DB: database.db, JWT_SECRET: 'test-secret', ASSETS: { fetch: async () => new Response() } } as Parameters<typeof worker.fetch>[1],
       ctx,
     );
-    await Promise.all(background);
+  }
+
+  async function board(query: string) {
+    const background: Promise<unknown>[] = [];
+    const response = await requestBoard(query, background);
+    for (const task of background) await task;
     return response;
   }
 
@@ -51,7 +61,53 @@ describe.skipIf(!sqliteAvailable)('public leaderboard cache', () => {
     expect(hit.headers.get('cache-control')).toBe('no-store');
     expect(await hit.json()).toEqual(await miss.json());
     expect(read).toHaveBeenCalledTimes(1);
-    expect(put.mock.calls[0]?.[1].headers.get('cache-control')).toBe('public, max-age=30');
+    expect(put.mock.calls[0]?.[1].headers.get('cache-control')).toBe('public, max-age=86400');
+  });
+
+  it('returns a marked snapshot after one second and replaces it when D1 finishes', async () => {
+    vi.useFakeTimers();
+    const query = 'mode=solo&scene=field-v3&sheepCount=25&limit=10';
+    await board(query);
+    await vi.advanceTimersByTimeAsync(30_001);
+    let release!: () => void;
+    const blocked = new Promise<void>((resolve) => { release = resolve; });
+    const prepare = database.db.prepare.bind(database.db);
+    vi.spyOn(database.db, 'prepare').mockImplementationOnce((query: string) => ({
+      bind: (...params: unknown[]) => ({
+        async all() {
+          await blocked;
+          return prepare(query).bind(...params).all();
+        },
+      }),
+    }));
+    const background: Promise<unknown>[] = [];
+    const pending = requestBoard(query, background);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    const snapshot = await pending;
+    expect(snapshot.headers.get('server-timing')).toBe('leaderboard-cache;desc="snapshot"');
+    expect(snapshot.headers.get('cache-control')).toBe('no-store');
+    expect(await snapshot.json()).toEqual({ entries: [], snapshot: true });
+    expect(put).toHaveBeenCalledTimes(1);
+
+    release();
+    for (const task of background) await task;
+    expect(put).toHaveBeenCalledTimes(2);
+    const hit = await board(query);
+    expect(hit.headers.get('server-timing')).toBe('leaderboard-cache;desc="hit"');
+    expect(await hit.json()).toEqual({ entries: [] });
+  });
+
+  it('serves the live result when the refresh is fast and the fresh window has expired', async () => {
+    vi.useFakeTimers();
+    const query = 'mode=solo&scene=field-v3&sheepCount=25&limit=10';
+    await board(query);
+    await vi.advanceTimersByTimeAsync(30_001);
+
+    const refreshed = await board(query);
+    expect(refreshed.headers.get('server-timing')).toContain('leaderboard-cache;desc="refresh"');
+    expect(await refreshed.json()).toEqual({ entries: [] });
+    expect(put).toHaveBeenCalledTimes(2);
   });
 
   it('keeps flock sizes separate and resolves current week before caching', async () => {
