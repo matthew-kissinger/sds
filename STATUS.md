@@ -7,6 +7,9 @@ investigations are in `docs/history/`.
 
 ## Production state
 
+- Release 3.11.1 is live. It improves solo leaderboard loading, cleans up two
+  renderer warnings and links to Midnight Zone from the title.
+  [Release evidence](docs/history/status-log.md#release-3111---2026-12-06-solo-times-cache-live).
 - Release 3.10.0 adds language support, a small anonymous funnel and static pages, with
   no gameplay change. Release 3.10.1 fixes the finish panel on landscape phones and starting
   with site data blocked, also with no gameplay change. Release 3.11.0 adds run ends and play
@@ -25,10 +28,9 @@ investigations are in `docs/history/`.
   No name entry is required: the service assigns a random running name unless
   the player chooses Edit, and the board read path does not require identity.
 - Version 3.9.8 (`871d72f9`, tag `v3.9.8`; infrastructure removal and tool updates,
-  no gameplay change) is live at `https://sheepdogsim.com` since 2026-11-06
-  02:40 UTC (`Deploy` run 42151276491; `release.json` is the authority for the exact deployed commit),
-  served by the `sds-worker`
-  Worker. Every finished change is merged and deployed for the owner to test
+  no gameplay change) shipped on 2026-11-06 at 02:40 UTC in `Deploy` run
+  42151276491. The `sds-worker` Worker serves the game. Every finished change
+  is merged and deployed for the owner to test
   in production (owner's rule, 2026-10-17).
   `sheepdogsim.com` is that Worker's Custom Domain since 00:49 UTC on
   2026-10-17, declared in `app/cloudflare.config.ts`, and serves the game/API. Since 3.7.0, `sds-realtime` serves `/r/*`; the `sheepdogsim.com/*` route from the
@@ -655,22 +657,17 @@ the record those files carry.
 
 - Solo leaderboard latency, observed 2026-12-06 in production 3.11.0. One
   successful read spent 11.7 s inside the Worker on 2 ms of Worker CPU. The
-  source of the intermittent wait in the Worker-to-D1 path is open. The local
-  candidate aggregates scores before looking up player profiles, requests ten
-  rows for the Times panel and caches that public all-time and current-week
-  response at the serving Cloudflare data center for 30 seconds. The time limit
-  for a retry after the existing eight-second timeout is five seconds. The
-  cache lifetime and cold-miss tail latency are for review after deployment.
-  The cache reports hits and the duration of the D1 call on misses in
-  `Server-Timing`.
+  source of the intermittent wait in the Worker-to-D1 path is open. In the
+  3.11.1 HTTP check, 18 cache misses took 46 to 474 ms. Cache hits took 34 to
+  77 ms. One cold browser board took 8.36 s to display and recovered. The
+  cache reports hits and D1 call duration on misses in
+  `Server-Timing` so later stalls can be checked against the database wait.
 - My Times can bind 102 values to the all-time ranking query, above D1's
   100-parameter limit. The largest production count of distinct eligible times
   for one player and flock size was 15 on 2026-12-06. The query and its read
   cost are a follow-up for long run histories.
-- Renderer console warnings, observed 2026-12-06. The candidate asks Fiber to
-  configure disabled PCF shadow maps and omits the ignored GPU hint on Windows
-  Chromium's WebGPU path. Fiber 9 still constructs the deprecated Three.js
-  clock. Revisit it when the Fiber 10 stable renderer migration is ready.
+- Fiber 9 still constructs the deprecated Three.js clock. Revisit it when the
+  Fiber 10 stable renderer migration is ready.
 
 - Run ends and play time, recorded 2026-11-27, released as 3.11.0. `run_end` and `run_heartbeat`
   send `played`, exact seconds of active play, where the privacy page said times go only as

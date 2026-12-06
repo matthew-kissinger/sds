@@ -5,6 +5,48 @@
 
 # Status log
 
+## Release 3.11.1 - 2026-12-06, solo times cache live
+
+- [PR #187](https://github.com/matthew-kissinger/sds/pull/187) merged at
+  `df47c260c82a0d72139c8f7cb83d1de3543257b7`.
+  [Exact-commit Client CI](https://github.com/matthew-kissinger/sds/actions/runs/47689563033)
+  and the local play-path browser probe passed before tag `v3.11.1`.
+  [Deploy](https://github.com/matthew-kissinger/sds/actions/runs/47690092287)
+  published both Workers and the GitHub Release. The Deploy suite passed
+  1,097 client and score-service tests plus 77 realtime tests.
+- Live `release.json` reports the tag and merge SHA, 77 files and 11,299,581
+  bytes. Artifact SHA-256 is
+  `e866699aa3ce7c3ea0ac79484200331d408c38c1c153e063b3adf70a2267a858`.
+  The two main JS chunks total 2,528.09 kB raw and 708.18 kB gzip. The
+  realtime protocol 3 health check reports the same SHA. The pre-deploy
+  test player `Cutover Check#0007` kept its JWT and name, and a wrong secret
+  returned 401. All three temporary private cutover rooms expired after
+  leaving.
+- Live HTTP results from the Windows PC through Cloudflare IAD. Three rounds
+  covered 25, 75 and 200 sheep for all-time and current week. Cache misses
+  followed normal 30-second expiration, and each was paired with a hit on the
+  same URL. All 36 requests returned HTTP 200 and ten rows. The two responses
+  in all 18 pairs were identical.
+
+  | Response | Requests | Median | Range |
+  | --- | ---: | ---: | ---: |
+  | Cache hit | 18 | 50 ms | 34–77 ms |
+  | Cache miss | 18 | 74 ms | 46–474 ms |
+
+  Median D1 wait on a miss was 12 ms. The slowest miss spent 429 ms waiting
+  for D1. The compatibility top-100 route bypassed the cache and returned
+  100 rows in 104 ms. The direct HTTP sample had no multi-second response.
+- The live Times panel rendered all six boards in real WebGPU at 1280×900
+  and forced WebGL2 at 390×844. Both title screens link to Midnight Zone.
+  A paired desktop run displayed cache hits in 67–84 ms. Five cache misses
+  appeared in 81–188 ms. The 25-sheep all-time board took 8.36 s and
+  eventually displayed all ten rows. A separate traced pass recorded
+  12 misses in 70–409 ms from click to visible rows, with no request aborts.
+  The slow browser load preceded that trace, so its cause is unconfirmed.
+  The renderer reported only Fiber's clock deprecation from the three
+  reported warnings. Browser screenshots and raw timing receipts are
+  under `captures/stability/release-3.11.1/` in the release worktree.
+
 ## Release 3.6.1 - 2026-10-20, gate passage live
 
 - Owner authorized a focused solo gate fix, commit, push and deploy separately
