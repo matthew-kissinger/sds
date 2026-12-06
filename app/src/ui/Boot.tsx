@@ -181,7 +181,7 @@ export function Boot({
           <a href="https://instruktlabs.com/">instruktlabs.com</a>
           <a href="https://skisim.app/">ski sim</a>
           <a href="https://objekt62.com/">OBJEKT 62</a>
-          <a href="https://vietnamwarsim.com/">Terror in the Jungle (pre-alpha)</a>
+          <a href="https://spermwhalesim.com/">Midnight Zone</a>
         </nav>
       </main>
       {showTimes ? (

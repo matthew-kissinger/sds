@@ -1356,14 +1356,20 @@ export async function getLeaderboard(
   }
   binds.push(limit);
 
+  // Aggregate first so each player needs one profile lookup. The join still
+  // filters out missing profiles before LIMIT. CROSS JOIN keeps bests outermost.
   const sql = `
+    WITH bests AS (
+      SELECT s.persistent_id, ${aggSql} AS best_score
+      FROM score_submissions s
+      WHERE ${where.join(' AND ')}
+      GROUP BY s.persistent_id
+    )
     SELECT p.persistent_id, p.display_name, p.full_name, p.last_active,
-           ${aggSql} AS best_score
-    FROM score_submissions s
-    JOIN players p ON p.persistent_id = s.persistent_id
-    WHERE ${where.join(' AND ')}
-    GROUP BY s.persistent_id
-    ORDER BY best_score ${orderDir}
+           b.best_score
+    FROM bests b
+    CROSS JOIN players p ON p.persistent_id = b.persistent_id
+    ORDER BY b.best_score ${orderDir}
     LIMIT ?
   `;
 

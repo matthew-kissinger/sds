@@ -16,7 +16,7 @@ export interface ScoresController {
   ensureIdentity(): Promise<ScoreIdentity | null>;
   roomToken(refresh?: boolean): Promise<string | null>;
   rename(displayName: string): Promise<boolean>;
-  loadBoard(flockSize: FlockSize, week?: string): Promise<void>;
+  loadBoard(flockSize: FlockSize, week?: string, signal?: AbortSignal): Promise<void>;
   loadMyRuns(): Promise<void>;
   submit(run: CompletedRun): Promise<void>;
 }
@@ -209,7 +209,7 @@ export function createScoresController(
       }
     },
 
-    async loadBoard(flockSize, week) {
+    async loadBoard(flockSize, week, signal) {
       const request = ++boardRequest;
       useScoreStore.getState().patch({
         boardStatus: 'loading',
@@ -220,8 +220,8 @@ export function createScoresController(
         boardMessage: translate(week ? 'scores.loadingWeek' : 'scores.loadingAll', { count: flockSize }),
       });
       try {
-        const page = await api.leaderboard(flockSize, week);
-        if (request !== boardRequest) return;
+        const page = await api.leaderboard(flockSize, week, { limit: 10, signal });
+        if (signal?.aborted || request !== boardRequest) return;
         const empty = page.entries.length === 0
           ? (week === undefined
             ? translate('scores.emptyAll')
@@ -240,7 +240,7 @@ export function createScoresController(
           boardMessage: empty,
         });
       } catch {
-        if (request !== boardRequest) return;
+        if (signal?.aborted || request !== boardRequest) return;
         useScoreStore.getState().patch({
           boardStatus: 'offline',
           boardFlockSize: flockSize,

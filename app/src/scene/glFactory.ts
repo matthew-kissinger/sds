@@ -16,6 +16,10 @@ import {
 
 export type GlProps = ConstructorParameters<typeof THREE.WebGPURenderer>[0];
 
+// Fiber's boolean shadows prop selects the removed PCFSoftShadowMap even when
+// false. Use its object form to keep shadow maps disabled with a valid type.
+export const canvasShadows = { enabled: false, type: THREE.PCFShadowMap };
+
 let rendererInit: Promise<THREE.WebGPURenderer> | null = null;
 let activeRenderer: THREE.WebGPURenderer | null = null;
 
@@ -167,7 +171,15 @@ export async function measureRendererFill(
 // pause is load-bearing.
 export function glFactory(props: GlProps): THREE.WebGPURenderer {
   const forceWebGL = debugFlags().has('webgl');
-  const created = new THREE.WebGPURenderer({ ...props, forceWebGL, trackTimestamp: true });
+  // Fiber supplies a high-performance hint. Chromium ignores it on Windows.
+  const userAgent = navigator.userAgent;
+  const windowsChromium = /\bWindows\b/.test(userAgent) && /\b(?:Headless)?Chrom(?:e|ium)\//.test(userAgent);
+  const created = new THREE.WebGPURenderer({
+    ...props,
+    forceWebGL,
+    trackTimestamp: true,
+    powerPreference: !forceWebGL && windowsChromium ? undefined : props?.powerPreference,
+  });
   const onDeviceLost = created.onDeviceLost.bind(created);
   created.onDeviceLost = (info) => {
     // Preserve Three's lost-device bookkeeping on both backends, then stop

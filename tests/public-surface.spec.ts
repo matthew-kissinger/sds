@@ -29,14 +29,14 @@ describe('public version 3 surface', () => {
   });
 
   it('links the sibling sites from both title screens, never this one', () => {
-    const wanted = ['https://instruktlabs.com/', 'https://skisim.app/', 'https://objekt62.com/', 'https://vietnamwarsim.com/'];
+    const wanted = ['https://instruktlabs.com/', 'https://skisim.app/', 'https://objekt62.com/', 'https://spermwhalesim.com/'];
     const rows = [
       read('app/index.html').match(/<nav class="[^"]*" aria-label="More from Instrukt Labs">([\s\S]*?)<\/nav>/)?.[1] ?? '',
       read('app/src/ui/Boot.tsx').match(/<nav className="[^"]*" aria-label=\{t\('title\.moreFrom'\)\}>([\s\S]*?)<\/nav>/)?.[1] ?? '',
     ];
     for (const row of rows) {
       expect([...row.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual(wanted);
-      expect(row).toContain('Terror in the Jungle (pre-alpha)');
+      expect(row).toContain('Midnight Zone');
     }
     expect(JSON.parse(read('app/src/i18n/locales/en.json'))['title.moreFrom']).toBe('More from Instrukt Labs');
   });

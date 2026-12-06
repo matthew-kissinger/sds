@@ -44,8 +44,13 @@ export function LeaderboardPanel({
   const boardWeekLabel = useScoreStore((state) => state.boardWeekLabel);
 
   useEffect(() => {
-    if (tab === 'mine') void scoresController.loadMyRuns();
-    else void scoresController.loadBoard(tab, weekToken ?? undefined);
+    if (tab === 'mine') {
+      void scoresController.loadMyRuns();
+      return;
+    }
+    const controller = new AbortController();
+    void scoresController.loadBoard(tab, weekToken ?? undefined, controller.signal);
+    return () => controller.abort();
   }, [tab, weekToken]);
 
   useEffect(() => {
@@ -155,7 +160,7 @@ export function LeaderboardPanel({
               <p className="herd-board-message" role="status">{message}</p>
             ) : (
               <ol className="herd-board-list" aria-label={t('times.listLabel', { count: flockSize })}>
-                {entries.slice(0, 10).map((entry) => (
+                {entries.map((entry) => (
                   <li key={entry.persistentId}>
                     <span><span className="herd-board-rank">{entry.rank}.</span> {entry.displayName}</span>
                     <span>{formatRunTime(entry.scoreSeconds * 1000)}</span>
