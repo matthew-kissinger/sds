@@ -5,6 +5,36 @@
 
 # Status log
 
+## Release 3.11.2 - 2026-12-06, cold leaderboard recovery
+
+- [PR #190](https://github.com/matthew-kissinger/sds/pull/190) merged at
+  `3e8cc0309079a684ec067282d5c90f2f6d5e2499`. The
+  [exact-commit Client CI](https://github.com/matthew-kissinger/sds/actions/runs/47693703489)
+  and local play-path browser probe passed. Tag `v3.11.2` ran
+  [Deploy](https://github.com/matthew-kissinger/sds/actions/runs/47694248859),
+  which passed 1,102 client and score-service tests and 77 realtime tests,
+  updated both Workers and published the release. The main JS chunks total
+  2,528.82 kB raw and 708.44 kB gzip.
+- The live game and protocol 3 realtime Worker report the tagged SHA.
+  The game artifact has 77 files and 11,301,392 bytes. Its SHA-256 is
+  `d0ec696007fcf4efeead193792eedee0a0ece3dfc7e37e2d4165236e56f9dd67`.
+  `Cutover Check#0008` kept its pre-release JWT and name. The wrong
+  secret was refused, and all three temporary cutover rooms expired.
+- The live Times panel through IAD measured from click to visible rows.
+  Five empty-cache reads returned ten rows in 83 ms to 4.51 s. The
+  slowest successful miss spent 4.43 s in D1, started the backup after two
+  seconds and accepted the original result. Four other cold opens showed
+  the unavailable message in 5.42–5.45 s, with both requests aborted at the
+  network deadline. Four intermediate probe readings below 40 ms carried
+  the previous tab's message and are excluded from those counts.
+- Six saved-board fallbacks, covering all-time and current week for 25, 75
+  and 200 sheep, displayed matching prior rows and the saved-board label in
+  1.07–1.15 s. Sixteen other probes with saved rows available returned
+  fresh results in 78–214 ms. A later 25-sheep read returned ten current
+  rows from the fresh cache in 213 ms. The browser and HTTP receipts and
+  screenshots are under `captures/stability/release-3.11.2/` in the
+  release worktree.
+
 ## Release 3.11.1 - 2026-12-06, solo times cache live
 
 - [PR #187](https://github.com/matthew-kissinger/sds/pull/187) merged at
