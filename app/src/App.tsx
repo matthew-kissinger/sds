@@ -5,6 +5,7 @@ import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three/webgpu';
 import {
+  canvasShadows,
   detectRendererBackend,
   glFactory,
   measureRendererFill,
@@ -172,6 +173,7 @@ function HerdApp() {
         <Canvas
           gl={trackedGlFactory as never}
           dpr={dpr}
+          shadows={canvasShadows}
           // Paused until the scene is ready. The capability probe draws its one
           // frame itself; the field mount must not be rendered while
           // compileMountedScene has only begun its first async pipeline; and

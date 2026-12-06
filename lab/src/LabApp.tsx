@@ -10,7 +10,7 @@
 
 import { Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { glFactory, rendererReady } from '@app/scene/glFactory';
+import { canvasShadows, glFactory, rendererReady } from '@app/scene/glFactory';
 import { useGameStore } from '@app/state/store';
 import { IntentResolver } from '@app/input/IntentResolver';
 import { renderDprForTier } from '@app/quality/autoTier';
@@ -45,6 +45,7 @@ export function LabApp() {
       <Canvas
         gl={glFactory as never}
         dpr={renderDprForTier(quality)}
+        shadows={canvasShadows}
         // Both gates: the renderer must be initialised AND the scene ready. The
         // store outlives a hot reload of this tree, so sceneReady alone could be
         // true before the new renderer has finished init().
