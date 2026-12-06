@@ -243,6 +243,7 @@
   "times.thatWeek": "その週",
   "times.weekOf": "{date}の週",
   "times.listLabel": "羊{count}匹のソロタイム",
+  "times.snapshot": "最新のタイムを取得できないため、保存済みのランキングを表示しています。",
   "times.previousWeek": "前の週",
   "mine.finished.one": "クリア {count}回",
   "mine.finished.other": "クリア {count}回",

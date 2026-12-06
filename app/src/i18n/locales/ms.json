@@ -262,6 +262,7 @@
   "times.thatWeek": "Minggu itu",
   "times.weekOf": "minggu bermula {date}",
   "times.listLabel": "Rekod masa solo {count} biri-biri",
+  "times.snapshot": "Memaparkan papan kedudukan tersimpan sementara masa terkini tidak tersedia.",
   "times.previousWeek": "Minggu sebelumnya",
 
   "mine.finished.one": "{count} larian tamat",

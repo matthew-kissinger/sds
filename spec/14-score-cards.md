@@ -163,6 +163,15 @@ yet this week.` A previous week is a step back to that `week` value, not a
 calendar. My times does not grow a date column for this. The week is named
 on the card. `spec/12` keeps the list ordered by time.
 
+For the public top ten, the Worker treats its local edge copy as fresh for
+30 seconds. It can show a saved copy from the same board and resolved UTC
+week if a fresh read fails or takes more than one second. It marks that
+response, and the panel labels it as saved. Saved copies expire after 24
+hours. The fresh read can still finish in the background and replace the
+saved copy. With no saved copy, the panel starts one backup request after two
+seconds and displays the first successful result within its five-second
+loading limit.
+
 `boardRank` and `boardPlayers` stay the all-time standing. The week of that
 submission comes back beside them as `weekRank`, `weekPlayers` and
 `weekLabel`, optional the same way the all-time pair is optional. A worker

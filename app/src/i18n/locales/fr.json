@@ -262,6 +262,7 @@
   "times.thatWeek": "Cette semaine-là",
   "times.weekOf": "semaine du {date}",
   "times.listLabel": "Temps en solo avec {count} moutons",
+  "times.snapshot": "Le classement enregistré s’affiche pendant que les temps actuels sont indisponibles.",
   "times.previousWeek": "Semaine précédente",
 
   "mine.finished.one": "{count} partie terminée",

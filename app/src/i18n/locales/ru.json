@@ -262,6 +262,7 @@
   "times.thatWeek": "выбранная неделя",
   "times.weekOf": "неделя с {date}",
   "times.listLabel": "Результаты одиночной игры: стадо из {count} овец",
+  "times.snapshot": "Показана сохранённая таблица лидеров, пока свежие результаты недоступны.",
   "times.previousWeek": "Предыдущая неделя",
 
   "mine.finished.one": "Завершено забегов: {count}",

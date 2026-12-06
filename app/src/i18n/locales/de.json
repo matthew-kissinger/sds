@@ -243,6 +243,7 @@
   "times.thatWeek": "Gewählte Woche",
   "times.weekOf": "Woche vom {date}",
   "times.listLabel": "Solozeiten mit {count} Schafen",
+  "times.snapshot": "Die gespeicherte Bestenliste wird angezeigt, solange aktuelle Zeiten nicht verfügbar sind.",
   "times.previousWeek": "Vorherige Woche",
   "mine.finished.one": "{count} beendeter Lauf",
   "mine.finished.other": "{count} beendete Läufe",

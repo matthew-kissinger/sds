@@ -262,6 +262,7 @@
   "times.thatWeek": "That week",
   "times.weekOf": "week of {date}",
   "times.listLabel": "{count}-sheep solo times",
+  "times.snapshot": "Showing a saved leaderboard while live times are unavailable.",
   "times.previousWeek": "Previous week",
 
   "mine.finished.one": "{count} finished run",

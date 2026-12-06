@@ -66,6 +66,8 @@ export interface ScoreApi {
 }
 
 const BOARD_RETRY_TIMEOUT_MS = 5_000;
+const INTERACTIVE_BOARD_TIMEOUT_MS = 5_000;
+const BOARD_BACKUP_DELAY_MS = 2_000;
 
 export function createScoreApi(base: string, fetcher: Fetcher = fetch, requestTimeoutMs = 8_000): ScoreApi {
   const request = async (url: string, init?: RequestInit, timeoutMs = requestTimeoutMs) => {
@@ -91,6 +93,39 @@ export function createScoreApi(base: string, fetcher: Fetcher = fetch, requestTi
     },
     body: JSON.stringify(body),
   });
+
+  async function readInteractiveBoard(url: string, signal?: AbortSignal) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (signal?.aborted) abort();
+    signal?.addEventListener('abort', abort, { once: true });
+
+    const timeoutMs = Math.min(INTERACTIVE_BOARD_TIMEOUT_MS, requestTimeoutMs);
+    const delayMs = Math.min(BOARD_BACKUP_DELAY_MS, timeoutMs / 2);
+    const stillWaiting = Symbol();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const headStart = new Promise<typeof stillWaiting>((resolve) => {
+      timer = globalThis.setTimeout(() => resolve(stillWaiting), delayMs);
+    });
+    try {
+      const first = request(url, { signal: controller.signal }, timeoutMs);
+      const result = await Promise.race([first, headStart]);
+      if (result !== stillWaiting) return result;
+
+      // Keep the original read alive. On a stall, either read may return first.
+      const second = request(url, { signal: controller.signal }, timeoutMs - delayMs);
+      try {
+        return await Promise.any([first, second]);
+      } catch (error) {
+        if (error instanceof AggregateError) throw error.errors[0];
+        throw error;
+      }
+    } finally {
+      globalThis.clearTimeout(timer);
+      abort();
+      signal?.removeEventListener('abort', abort);
+    }
+  }
 
   return {
     async register(stored) {
@@ -183,12 +218,12 @@ export function createScoreApi(base: string, fetcher: Fetcher = fetch, requestTi
       });
       if (week) query.set('week', week);
       const url = `${base}/api/leaderboard?${query}`;
-      const receipt = await request(url, { signal }).catch((error: unknown) => {
-        // A stalled public GET can be repeated safely. A closed panel or a tab
-        // change cancels the read, including a retry that has already started.
-        if (signal?.aborted || !(error instanceof DOMException && error.name === 'AbortError')) throw error;
-        return request(url, { signal }, Math.min(requestTimeoutMs, BOARD_RETRY_TIMEOUT_MS));
-      });
+      const receipt = limit === 10
+        ? await readInteractiveBoard(url, signal)
+        : await request(url, { signal }).catch((error: unknown) => {
+          if (signal?.aborted || !(error instanceof DOMException && error.name === 'AbortError')) throw error;
+          return request(url, { signal }, Math.min(requestTimeoutMs, BOARD_RETRY_TIMEOUT_MS));
+        });
       if (!Array.isArray(receipt.entries)) throw new ScoreApiError(502, 'leaderboard entries absent');
       const entries = receipt.entries.flatMap((value): LeaderboardEntry[] => {
         const raw = (value ?? {}) as Record<string, unknown>;
@@ -210,6 +245,7 @@ export function createScoreApi(base: string, fetcher: Fetcher = fetch, requestTi
       });
       return {
         entries,
+        ...(receipt.snapshot === true ? { snapshot: true } : {}),
         ...(typeof receipt.week === 'string' ? { week: receipt.week } : {}),
         ...(typeof receipt.weekLabel === 'string' ? { weekLabel: receipt.weekLabel } : {}),
       };

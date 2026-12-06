@@ -662,6 +662,16 @@ the record those files carry.
   77 ms. One cold browser board took 8.36 s to display and recovered. The
   cache reports hits and D1 call duration on misses in
   `Server-Timing` so later stalls can be checked against the database wait.
+  Follow-up traces caught both requests canceled inside the Worker after
+  7.95 s and 4.97 s, with 2 ms total Worker CPU. A separate uncached read
+  waited 17.43 s on 1 ms of Worker CPU while a simultaneous cache hit returned
+  in 137 ms. The local candidate can show a marked saved board after one
+  second and starts a backup read after two seconds when the first request
+  is still pending, with a five-second limit for both attempts. The 24-hour
+  retention and latency thresholds are for review after a production test.
+  With injected stalls in the local Cloudflare runtime, the built game
+  displayed saved rows in about 1.4 s. A cold read recovered on the backup in
+  2.4 s, and two stalled reads reached the unavailable state in 5.5 s.
 - My Times can bind 102 values to the all-time ranking query, above D1's
   100-parameter limit. The largest production count of distinct eligible times
   for one player and flock size was 15 on 2026-12-06. The query and its read
