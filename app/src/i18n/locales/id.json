@@ -236,6 +236,8 @@
   "times.mineCaption": "Semua putaran yang sudah kamu selesaikan, menurut jumlah domba.",
   "times.board": "Leaderboard",
   "times.allTime": "Sepanjang masa",
+  "times.published": "Papan peringkat diterbitkan pada {time}.",
+  "times.weekUpdating": "Papan peringkat minggu ini sedang diperbarui.",
   "times.thisWeek": "Minggu ini",
   "times.captionAll": "Putaran tercepat dengan {count} domba.",
   "times.captionWeek": "Minggu ini, dengan {count} domba.",

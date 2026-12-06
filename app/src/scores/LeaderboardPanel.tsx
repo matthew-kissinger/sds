@@ -49,8 +49,18 @@ export function LeaderboardPanel({
       return;
     }
     const controller = new AbortController();
-    void scoresController.loadBoard(tab, weekToken ?? undefined, controller.signal);
-    return () => controller.abort();
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const load = async () => {
+      await scoresController.loadBoard(tab, weekToken ?? undefined, controller.signal);
+      if (!controller.signal.aborted && useScoreStore.getState().boardStatus === 'updating') {
+        retry = setTimeout(() => { void load(); }, 15_000);
+      }
+    };
+    void load();
+    return () => {
+      controller.abort();
+      clearTimeout(retry);
+    };
   }, [tab, weekToken]);
 
   useEffect(() => {

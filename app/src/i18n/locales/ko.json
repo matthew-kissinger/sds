@@ -236,6 +236,8 @@
   "times.mineCaption": "완주한 모든 기록을 양 떼 크기별로 보여줍니다.",
   "times.board": "순위표",
   "times.allTime": "전체 기간",
+  "times.published": "순위표 게시 시각: {time}",
+  "times.weekUpdating": "이번 주 순위표를 업데이트 중입니다.",
   "times.thisWeek": "이번 주",
   "times.captionAll": "양 {count}마리 최고 기록.",
   "times.captionWeek": "이번 주, 양 {count}마리.",

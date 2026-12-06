@@ -236,6 +236,8 @@
   "times.mineCaption": "これまでのクリア記録を、群れの大きさごとに表示します。",
   "times.board": "ランキング",
   "times.allTime": "歴代",
+  "times.published": "ランキング公開日時：{time}",
+  "times.weekUpdating": "今週のランキングを更新しています。",
   "times.thisWeek": "今週",
   "times.captionAll": "羊{count}匹の最速タイムです。",
   "times.captionWeek": "今週の羊{count}匹のタイムです。",

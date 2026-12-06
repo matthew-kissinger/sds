@@ -255,6 +255,8 @@
   "times.mineCaption": "Every run you have finished, by flock size.",
   "times.board": "Board",
   "times.allTime": "All-time",
+  "times.published": "Leaderboard published {time}.",
+  "times.weekUpdating": "This week’s leaderboard is updating.",
   "times.thisWeek": "This week",
   "times.captionAll": "Fastest runs with {count} sheep.",
   "times.captionWeek": "This week, with {count} sheep.",

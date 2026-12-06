@@ -33,7 +33,7 @@
  * it do too, was Stage B's third check (docs/history/status-log.md).
  */
 
-import { bindings, defineConfig } from 'cf/config';
+import { bindings, defineConfig, triggers } from 'cf/config';
 
 const SHARED = {
   compatibilityDate: '2026-04-01',
@@ -69,7 +69,7 @@ export default defineConfig(() => {
       // (docs/operations/declarative-hosting.md): the deploy owns the apex
       // record (a proxied AAAA 100:: placeholder, read-only in the zone) and
       // the certificate, and removing the domain removes both, measured
-      // 2026-10-17. No `triggers`: the sheepdogsim.com/* route that carried
+      // 2026-10-17. No fetch triggers: the sheepdogsim.com/* route that carried
       // Release 1's cutover was deleted by hand in 3.3.2, once the Custom
       // Domain was seen serving, and a route declared here would be
       // re-published by every deploy. /r/* stays free for a realtime Worker,
@@ -77,9 +77,11 @@ export default defineConfig(() => {
       // Custom Domain on the same hostname (spec/03-multiplayer.md). www is
       // a zone redirect over a placeholder record, by design.
       domains: ['sheepdogsim.com'],
+      triggers: [triggers.scheduled({ schedule: '*/10 * * * *' })],
       env: {
         ASSETS: bindings.assets(),
         DB: bindings.d1({ name: 'sds-db', id: '513aa937-e60a-4fb6-b499-9f3814149e88' }),
+        LEADERBOARD_SNAPSHOTS: bindings.r2({ name: 'sds-leaderboard-snapshots' }),
         JWT_SECRET: bindings.secret(),
       },
     },

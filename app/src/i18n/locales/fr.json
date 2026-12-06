@@ -255,6 +255,8 @@
   "times.mineCaption": "Toutes les parties que tu as terminées, par taille de troupeau.",
   "times.board": "Classement",
   "times.allTime": "De tous les temps",
+  "times.published": "Classement publié le {time}.",
+  "times.weekUpdating": "Le classement de cette semaine est en cours de mise à jour.",
   "times.thisWeek": "Cette semaine",
   "times.captionAll": "Parties les plus rapides avec {count} moutons.",
   "times.captionWeek": "Cette semaine, avec {count} moutons.",

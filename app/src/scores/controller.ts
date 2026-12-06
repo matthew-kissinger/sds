@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Matthew Kissinger
 
-import { translate } from '@app/i18n/store';
+import { activeLocale, translate } from '@app/i18n/store';
 import { useGameStore, type FlockSize } from '@app/state/store';
 import { createScoreApi, ScoreApiError, type ScoreApi } from './api';
 import { scoreApiBase } from './config';
@@ -231,13 +231,23 @@ export function createScoresController(
                 week: localizedWeekLabel(page.weekLabel ?? 'week', isoWeekStart(page.week ?? week)),
               }))
           : '';
+        let message = empty;
+        if (page.updating) {
+          message = translate('times.weekUpdating');
+        } else if (page.publishedAt !== undefined) {
+          const time = new Intl.DateTimeFormat(activeLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(page.publishedAt);
+          const published = translate('times.published', { time });
+          message = empty ? empty + ' ' + published : published;
+        } else if (page.snapshot) {
+          message = translate('times.snapshot');
+        }
         useScoreStore.getState().patch({
-          boardStatus: 'ready',
+          boardStatus: page.updating ? 'updating' : 'ready',
           boardFlockSize: flockSize,
           boardEntries: page.entries,
           boardWeek: page.week ?? null,
           boardWeekLabel: page.weekLabel ?? '',
-          boardMessage: page.snapshot ? translate('times.snapshot') : empty,
+          boardMessage: message,
         });
       } catch {
         if (signal?.aborted || request !== boardRequest) return;

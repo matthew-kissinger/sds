@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.11.3] - 2026-12-06
+
+### Fixed
+
+- The six public solo leaderboards can load a published copy on the first
+  visit while the score database is slow. The panel shows its publication time.
+- At the UTC week boundary, a slow weekly board displays an updating message
+  and retries while the panel is open.
+
 ## [3.11.2] - 2026-12-06
 
 ### Fixed

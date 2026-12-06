@@ -1282,12 +1282,12 @@ export interface LeaderboardFilters {
  * migration-0003 partial index makes the predicate cheap. Pass
  * `filters.includeFlagged = true` only from a trusted admin readout.
  */
-export async function getLeaderboard(
+function leaderboardStatement(
   db: D1Database,
   mode: GameMode | 'solo',
   limit = 10,
   filters: LeaderboardFilters = {},
-): Promise<LeaderboardEntry[]> {
+) {
   // Partitioned path: filter score_submissions by (mode, scene, sheepCount)
   // and aggregate per player. For TIME_MODES we want MIN(score). For 'timed'
   // we want MAX(score). For 'competitive' we want COUNT of wins (score=1
@@ -1373,19 +1373,23 @@ export async function getLeaderboard(
     LIMIT ?
   `;
 
-  type Row = {
-    persistent_id: string;
-    display_name: string;
-    full_name: string;
-    last_active: number;
-    best_score: number;
-  };
-  const { results } = await db.prepare(sql).bind(...binds).all<Row>();
+  return db.prepare(sql).bind(...binds);
+}
+
+interface LeaderboardRow {
+  persistent_id: string;
+  display_name: string;
+  full_name: string;
+  last_active: number;
+  best_score: number;
+}
+
+function leaderboardEntries(mode: GameMode | 'solo', results: readonly LeaderboardRow[]): LeaderboardEntry[] {
   // Cycle 35 Phase 4: dropped the natural-partition fast-path fallback.
   // Pre-Cycle-8 backfill is no longer load-bearing (~15 submission rows at
   // cycle plan time), and the cross-scene mash-up was the bug we set out
   // to fix. An empty partitioned query is now the truthful answer.
-  return (results || []).map((p, i) => ({
+  return results.map((p, i) => ({
     rank: i + 1,
     displayName: p.display_name,
     fullName: p.full_name,
@@ -1394,6 +1398,27 @@ export async function getLeaderboard(
     persistent_id: p.persistent_id,
     lastActive: p.last_active,
   }));
+}
+
+export async function getLeaderboard(
+  db: D1Database,
+  mode: GameMode | 'solo',
+  limit = 10,
+  filters: LeaderboardFilters = {},
+): Promise<LeaderboardEntry[]> {
+  const { results } = await leaderboardStatement(db, mode, limit, filters).all<LeaderboardRow>();
+  return leaderboardEntries(mode, results || []);
+}
+
+export async function getSoloLeaderboardBatch(
+  db: D1Database,
+  filters: readonly LeaderboardFilters[],
+): Promise<LeaderboardEntry[][]> {
+  const boards = await db.batch<LeaderboardRow>(filters.map((filter) => leaderboardStatement(db, 'solo', 10, filter)));
+  if (boards.length !== filters.length || boards.some((board) => !board.success || !Array.isArray(board.results))) {
+    throw new Error('Incomplete leaderboard batch');
+  }
+  return boards.map(({ results }) => leaderboardEntries('solo', results));
 }
 
 export async function getAllLeaderboards(

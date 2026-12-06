@@ -7,7 +7,7 @@ import type { LeaderboardEntry, PlayerRun, ScoreIdentity } from './types';
 
 export type IdentityStatus = 'idle' | 'connecting' | 'ready' | 'offline';
 export type SubmissionStatus = 'idle' | 'submitting' | 'ready' | 'offline';
-export type BoardStatus = 'idle' | 'loading' | 'ready' | 'offline';
+export type BoardStatus = 'idle' | 'loading' | 'ready' | 'offline' | 'updating';
 
 export interface ScoreStore {
   readonly identityStatus: IdentityStatus;
