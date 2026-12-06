@@ -7,8 +7,12 @@ investigations are in `docs/history/`.
 
 ## Production state
 
-- Release 3.11.2 is live. Solo times can show a saved board during a slow
-  refresh and starts a backup read sooner on an empty cache.
+- Release 3.11.3 is live. The six public solo boards can fill an empty edge
+  cache from R2, and This week shows an updating state while the new UTC
+  week's board is unavailable.
+  [Release evidence](docs/history/status-log.md#release-3113---2026-12-06-published-solo-leaderboards).
+- Release 3.11.2 added the saved board fallback during a slow refresh and
+  moved the backup read earlier on an empty cache.
   [Release evidence](docs/history/status-log.md#release-3112---2026-12-06-cold-leaderboard-recovery).
 - Release 3.11.1 improved solo leaderboard loading, cleaned up two
   renderer warnings and links to Midnight Zone from the title.
@@ -83,6 +87,9 @@ edge can read the published copy during a D1 stall. On the UTC week boundary,
 the client shows an updating state when neither a current-week copy nor a
 timely live result exists. The production D1 binding, score writes, and ranks
 remain on their current paths.
+Shipped as 3.11.3. The
+[release evidence](docs/history/status-log.md#release-3113---2026-12-06-published-solo-leaderboards)
+records the empty-edge and week rollover checks.
 
 ### Owner-directed removal of preview and staging - 2026-11-05
 
@@ -681,7 +688,10 @@ the record those files carry.
   during a stall. Successful empty-cache loads took 83 ms to 4.51 s, and
   four cold loads reached the unavailable message after both reads were
   aborted at the five-second network deadline. The underlying D1 stall is
-  still open.
+  still open. In a paired follow-up, the uncached board spent 5.18 s inside
+  the Worker on 1 ms of CPU while a simultaneous health request completed
+  in 152 ms. A direct query's SQL duration was 2.68 ms. Version 3.11.3
+  removes D1 from the first-load path when a current published copy exists.
 - My Times can bind 102 values to the all-time ranking query, above D1's
   100-parameter limit. The largest production count of distinct eligible times
   for one player and flock size was 15 on 2026-12-06. The query and its read

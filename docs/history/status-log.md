@@ -5,6 +5,40 @@
 
 # Status log
 
+## Release 3.11.3 - 2026-12-06, published solo leaderboards
+
+- [PR #191](https://github.com/matthew-kissinger/sds/pull/191) merged at
+  `0b65e8271a080985789a1d3df5e27fa4fdb8c47f`. The
+  [exact-commit Client CI](https://github.com/matthew-kissinger/sds/actions/runs/47698021516)
+  and local built play-path probe passed before tag `v3.11.3`.
+  [Deploy](https://github.com/matthew-kissinger/sds/actions/runs/47698581299)
+  passed 1,106 client and score-service tests and 77 realtime tests.
+- The apex, workers.dev and realtime health endpoints reported the tagged SHA.
+  The live artifact has 77 files and 11,303,366 bytes. Its SHA-256 is
+  `2d24da40e956c1a3c7311e066360b9945fc167e2f72badebb754e81c2639ed0d`.
+  The two main JS chunks are 2,529.44 kB raw and 708.65 kB gzip in the
+  local exact-commit build. The pre-release check player's token and name
+  still resolved, and an incorrect secret returned 401.
+- The private R2 publication was seeded with all six boards before deployment.
+  On workers.dev through IAD, six empty edge-cache reads returned ten ordered
+  rows each from R2 in 68–180 ms. The following six hits took 19–102 ms.
+  Six live direct reads that bypassed saved copies took 33–133 ms.
+  The first observed scheduled invocation succeeded at 20:50 UTC and
+  replaced the initial seed in R2. The Worker log and object metadata
+  agreed on the publication timestamp, and all six live boards returned
+  it with ten rows after their edge entries refreshed.
+  Across 47 further paired reads, the live top ten returned in 74–282 ms
+  and the direct D1 path returned in 54–348 ms. The paired live window
+  stayed below the multi-second stall threshold. The stalled binding and
+  missing-object cases were tested in isolated workerd.
+- The live Times panel rendered all six boards on desktop and on a
+  mobile-sized WebGL2 viewport. In a simulated UTC week rollover on both
+  viewports, it showed the updating message with no prior-week rows and
+  displayed the new board after retrying. Local workerd served every board
+  with D1 stalled for seven seconds, fell back to D1 with the R2 object
+  absent, and preserved the published object after a failed batch.
+  Receipts are under `captures/stability/release-3.11.3/` in the release worktree.
+
 ## Release 3.11.2 - 2026-12-06, cold leaderboard recovery
 
 - [PR #190](https://github.com/matthew-kissinger/sds/pull/190) merged at
