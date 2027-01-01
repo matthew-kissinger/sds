@@ -129,6 +129,14 @@ export class SoundscapeLoops {
       voice.level = target;
     }
     if (x !== undefined && z !== undefined && voice.panner !== null) {
+      if (!voice.panner.positionX) {
+        if (Math.abs(x - voice.x) > 0.01 || Math.abs(z - voice.z) > 0.01) {
+          voice.panner.setPosition(x, 1, z);
+          voice.x = x;
+          voice.z = z;
+        }
+        return;
+      }
       if (Math.abs(x - voice.x) > 0.01) {
         voice.panner.positionX.setValueAtTime(x, now);
         voice.x = x;
@@ -157,7 +165,8 @@ export class SoundscapeLoops {
     panner.panningModel = 'HRTF';
     panner.distanceModel = 'inverse';
     panner.rolloffFactor = 0.65;
-    panner.positionY.value = 1;
+    if (panner.positionY) panner.positionY.value = 1;
+    else panner.setPosition(0, 1, 0);
     this.applyRig(panner);
     return panner;
   }

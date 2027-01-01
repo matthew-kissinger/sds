@@ -67,7 +67,18 @@ export function AudioRoot({ children }: PropsWithChildren) {
 
     const initialize = () => {
       if (!alive) return;
-      const nextGraph = new HerdAudioGraph();
+      const Context = window.AudioContext ?? (window as Window & {
+        webkitAudioContext?: typeof AudioContext;
+      }).webkitAudioContext;
+      if (!Context) return;
+      let context: AudioContext;
+      try {
+        context = new Context();
+      } catch {
+        // Some browsers expose Web Audio but deny context creation.
+        return;
+      }
+      const nextGraph = new HerdAudioGraph({ context });
       setGraph(nextGraph);
       let previous = snapshot(useGameStore.getState());
       let suspendTimer = 0;

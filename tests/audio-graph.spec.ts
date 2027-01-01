@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Matthew Kissinger
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HerdAudioGraph } from '@app/audio/graph';
 import { AUDIO_ASSETS } from '@app/audio/assets';
 import { LOOP_PLAYBACK_RATES } from '@app/audio/soundscape';
@@ -116,6 +116,32 @@ class FakeContext {
 }
 
 describe('Web Audio graph', () => {
+  it('positions the listener, loops and one-shots on legacy Web Audio implementations', async () => {
+    const context = new FakeContext();
+    const listener = { setPosition: vi.fn(), setOrientation: vi.fn() };
+    const setPosition = vi.fn();
+    Object.defineProperty(context, 'listener', { value: listener });
+    context.createPanner = () => Object.assign(new FakePanner(), {
+      positionX: undefined, positionY: undefined, positionZ: undefined, setPosition,
+    }) as unknown as FakePanner;
+    const graph = new HerdAudioGraph({
+      context: context as unknown as AudioContext,
+      createLoopElement: () => new FakeMediaElement() as unknown as HTMLAudioElement,
+    });
+    await graph.unlock();
+    graph.setListener(12, -4, 3, 1, 0, 0, 0, 1, 0);
+    expect(listener.setPosition).toHaveBeenCalledWith(12, 3, -4);
+    expect(listener.setOrientation).toHaveBeenCalledWith(1, 0, 0, 0, 1, 0);
+    for (const id of AUDIO_LOOP_IDS) graph.setLoopLevel(id, 0.5, 7, -2);
+    expect(setPosition).toHaveBeenCalledWith(7, 1, -2);
+    graph.execute({
+      kind: 'tone', bus: 'ui', frequencyHz: 220,
+      gain: 0.05, durationSeconds: 0.2, point: { x: 11, z: 9 },
+    });
+    expect(setPosition).toHaveBeenCalledWith(11, 1, 9);
+    await graph.dispose();
+  });
+
   it('keeps ambient muted when the slider changes during bark duck recovery', async () => {
     const context = new FakeContext();
     const graph = new HerdAudioGraph({

@@ -188,6 +188,12 @@ export class HerdAudioGraph {
     upZ = 0,
   ): void {
     const listener = this.context.listener;
+    // Firefox exposes the vector methods without the individual AudioParams.
+    if (!listener.positionX || !listener.forwardX || !listener.upX) {
+      listener.setPosition(x, y, z);
+      listener.setOrientation(forwardX, forwardY, forwardZ, upX, upY, upZ);
+      return;
+    }
     const now = this.context.currentTime;
     listener.positionX.setValueAtTime(x, now);
     listener.positionY.setValueAtTime(y, now);
@@ -257,9 +263,14 @@ export class HerdAudioGraph {
     panner.maxDistance = CLASSIC_MAX_DISTANCE
       + (FOLLOW_MAX_DISTANCE - CLASSIC_MAX_DISTANCE) * this.cameraBlend;
     panner.rolloffFactor = 0.7;
-    panner.positionX.setValueAtTime(point.x, this.context.currentTime);
-    panner.positionY.setValueAtTime(1, this.context.currentTime);
-    panner.positionZ.setValueAtTime(point.z, this.context.currentTime);
+    if (panner.positionX) {
+      const now = this.context.currentTime;
+      panner.positionX.setValueAtTime(point.x, now);
+      panner.positionY.setValueAtTime(1, now);
+      panner.positionZ.setValueAtTime(point.z, now);
+    } else {
+      panner.setPosition(point.x, 1, point.z);
+    }
     return panner;
   }
 

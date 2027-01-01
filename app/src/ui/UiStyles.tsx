@@ -525,6 +525,21 @@ html:not(:lang(en)) .herd-panel__header .herd-icon-button { flex: none; width: a
   .herd-title-card .herd-size-row { padding-block: 0; }
   .herd-title-card .herd-title-links { margin-top: 0; }
 }
+/* Keep the menu above the community links. Let longer translations wrap and scroll. */
+@media (max-height: 380px) and (min-width: 460px) and (max-width: 800px) {
+  .herd-boot { padding-block: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+  .herd-boot .herd-title-card {
+    --herd-title-room: calc(max(4px, env(safe-area-inset-top)) + max(12px, env(safe-area-inset-bottom)));
+    gap: 2px;
+    padding: 0;
+  }
+  .herd-title-lockup .herd-kicker { display: none; }
+  .herd-title-card .herd-title { font-size: 30px; }
+  .herd-title-card .herd-title-actions { flex-direction: row; }
+  .herd-title-actions .herd-button { width: auto; padding: 8px 16px; min-height: 44px; }
+  .herd-title-card .herd-title-tools { gap: var(--herd-s2); }
+  .herd-title-tools .herd-button { font-size: 15px; padding-inline: 12px; }
+}
 /* A landscape phone has the width and not the height: the result on the left and its
    actions on the right, where no list of times can push them out of view. */
 @media (max-height: 500px) and (min-width: 561px) {
@@ -537,7 +552,7 @@ html:not(:lang(en)) .herd-panel__header .herd-icon-button { flex: none; width: a
 @media (max-height: 500px) and (min-width: 701px) {
   .herd-boot .il-links { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-height: 700px) and (max-width: 560px), (max-height: 500px) and (max-width: 700px) {
+@media (max-height: 700px) and (max-width: 560px), (max-height: 500px) and (max-width: 700px), (max-height: 380px) and (max-width: 800px) {
   .herd-boot .il-links { top: auto; right: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(50%); }
   .herd-boot .herd-title-card { max-height: calc(100vh - var(--herd-title-room) - 46px); max-height: calc(100dvh - var(--herd-title-room) - 46px); margin-bottom: 46px; }
 }

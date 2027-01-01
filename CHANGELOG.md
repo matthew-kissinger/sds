@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.12.2] - 2027-01-01
+
+### Fixed
+
+- Keep the title menu and community links in view on small landscape phones.
+- Restore spatial sound on browsers with older audio controls, including Firefox.
+  The game can also start silently when Web Audio is unavailable.
+
 ## [3.12.1] - 2027-01-01
 
 ### Added
