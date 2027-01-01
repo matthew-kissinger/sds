@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.12.1] - 2027-01-01
+
+### Added
+
+- Join the Sheepdog Sim channel on Discord from the title screen or README.
+
 ## [3.12.0] - 2026-12-31
 
 ### Added
@@ -2211,7 +2217,13 @@ This release ships Cycle 21 work on top of `1.1.0`. Cycle 21 was originally scop
 - **`tree1_lod1.glb` etc. exist in `assets/models/trees/` but are not consumed.** They were baked via EZ-Tree leaf-count halving which produced a visibly worse silhouette than LOD0. Cycle 22 will re-bake LOD1 using `meshoptimizer` geometric simplification — preserves silhouette, decimates triangles.
 - **Impostor calibration LUT is per-species only**, not per `(scene, ToD, distance)`. Per-distance residual exists (Aspen dE doubles between 150m → 250m) but the Phase 5 atmospheric desaturation now masks it.
 
-## [Unreleased] — 2026-05-04 (Cycle 19.5 polish; on top of `1.1.0`)
+## [Unreleased]
+
+## [3.12.1] - 2027-01-01
+
+### Added
+
+- Join the Sheepdog Sim channel on Discord from the title screen or README. — 2026-05-04 (Cycle 19.5 polish; on top of `1.1.0`)
 
 ### Fixed
 - **Octahedral impostor shader compile (Linux SwiftShader).** Vertex shader used a local `mvPos` symbol while the auto-injected Three.js `<fog_vertex>` chunk references `mvPosition` — NVIDIA drivers ignored the undeclared identifier silently, but Linux SwiftShader hard-failed and the e2e console-error guard turned the v1.1.0 deploy red. Renamed local to `mvPosition`. Same root cause was killing the LOD2 mesh on permissive drivers too, so trees disappeared past 100 m on every machine — close-up trees rendered, distant trees did not.

@@ -1,5 +1,7 @@
 # Sheepdog Sim
 
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://instruktlabs.com/discord/sheepdog-sim)
+
 One dog, one flock, one field. A calm, cel-shaded browser game about guiding
 sheep through a pasture gate. Get behind the flock, move patiently and use a
 well-timed bark to bring stragglers home.

@@ -36,7 +36,16 @@ canvas { display: block; touch-action: none; }
 .herd-title-links a { display: inline-flex; align-items: center; min-height: 24px; color: var(--herd-ink); text-underline-offset: 3px; }
 .herd-title-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 /* The shared Instrukt Labs button, the same in every game. Only its place is set here. */
-.il-more { position: fixed; z-index: var(--il-z, 50); top: calc(var(--il-top, 16px) + env(safe-area-inset-top, 0px)); right: calc(var(--il-right, 16px) + env(safe-area-inset-right, 0px)); bottom: auto; left: auto; display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: auto; min-width: 0; height: 44px; margin: 0; padding: 0 14px 0 11px; border: 1px solid #ffffff38; border-radius: 10px; background: #15191d; color: #fff; font: 600 15px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: normal; text-transform: none; text-decoration: none; text-shadow: none; white-space: nowrap; opacity: 1; cursor: pointer; pointer-events: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* Keep both title links together when the layout moves them on small screens. */
+.il-links { position: fixed; z-index: var(--il-z, 50); top: calc(var(--il-top, 16px) + env(safe-area-inset-top, 0px)); right: calc(var(--il-right, 16px) + env(safe-area-inset-right, 0px)); bottom: auto; left: auto; display: flex; gap: 8px; }
+.il-links .il-more { position: static; transform: none; }
+.il-links .il-discord { padding-inline: 14px; }
+@media (max-width: 370px), (max-height: 450px) {
+  .il-links { gap: 5px; }
+  .il-links .il-more { padding-inline: 9px; gap: 6px; font-size: 13px; }
+}
+.il-more { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: auto; min-width: 0; height: 44px; margin: 0; padding: 0 14px 0 11px; border: 1px solid #ffffff38; border-radius: 10px; background: #15191d; color: #fff; font: 600 15px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: normal; text-transform: none; text-decoration: none; text-shadow: none; white-space: nowrap; opacity: 1; cursor: pointer; pointer-events: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
 .il-more:hover { border-color: #ffffff8c; background: #20262b; color: #fff; }
 .il-more:focus-visible { outline: 2px solid #ff7a1a; outline-offset: 3px; }
 .il-more img { display: block; width: 22px; height: 22px; margin: 0; }
@@ -45,7 +54,7 @@ canvas { display: block; touch-action: none; }
 .il-more { padding: 0 18px 0 9px; border-color: rgba(92,72,47,.42); border-radius: 999px; background: rgba(244,234,215,.92); color: #30281f; font: 400 16px/1 Piazzolla, Georgia, serif; letter-spacing: .06em; }
 .il-more:hover { border-color: #745a3a; background: #f4ead7; color: #30281f; }
 .il-more img { box-sizing: content-box; width: 20px; height: 20px; padding: 4px; border-radius: 8px; background: #15191d; }
-.herd-boot .il-more { --il-top: 24px; --il-right: 24px; }
+.herd-boot .il-links { --il-top: 24px; --il-right: 24px; }
 /* No transform transition. The cue is now written every frame, and a 150ms
    interpolation retargeted each frame never lands - it trails the camera and
    rubber-bands. Opacity still eases, because that changes only on state. */
@@ -471,7 +480,7 @@ canvas { display: block; touch-action: none; }
 [data-reduced-motion=true] *, [data-reduced-motion=true] *::before, [data-reduced-motion=true] *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
 @media (max-width: 560px) {
-  .herd-boot .il-more { --il-top: 16px; --il-right: 16px; }
+  .herd-boot .il-links { --il-top: 16px; --il-right: 16px; }
   /* The question on one line and both answers on the next, never three rows. */
   .herd-language-offer span { flex-basis: 100%; }
   .herd-nameplate-badge { font-size: 14px; padding: 5px 14px 6px; }
@@ -526,10 +535,10 @@ html:not(:lang(en)) .herd-panel__header .herd-icon-button { flex: none; width: a
 /* The More games button: a short wide screen has room beside the menu at the bottom. Where the
    menu fills the whole screen the button gets a strip of its own under it. */
 @media (max-height: 500px) and (min-width: 701px) {
-  .herd-boot .il-more { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .herd-boot .il-links { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-height: 700px) and (max-width: 560px), (max-height: 500px) and (max-width: 700px) {
-  .herd-boot .il-more { top: auto; right: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(50%); }
+  .herd-boot .il-links { top: auto; right: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(50%); }
   .herd-boot .herd-title-card { max-height: calc(100vh - var(--herd-title-room) - 46px); max-height: calc(100dvh - var(--herd-title-room) - 46px); margin-bottom: 46px; }
 }
 /* A folding phone's cover screen is 280 wide, 4 px short of the sizes at their usual width. */

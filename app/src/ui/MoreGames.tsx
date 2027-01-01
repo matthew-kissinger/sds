@@ -11,18 +11,21 @@ const MARK = 'data:image/webp;base64,UklGRhQKAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUx
 export function MoreGames() {
   const t = useT();
   return (
-    <a
-      className="il-more"
-      href="https://games.instruktlabs.com/?from=sheepdog-sim"
-      target="_blank"
-      rel="noopener"
-      aria-label={`${t('title.moreGames')} (Instrukt Labs)`}
-    >
-      <img src={MARK} alt="" width={22} height={22} />
-      <span>{t('title.moreGames')}</span>
-      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-        <path d="M3.5 2.5h6v6M9.5 2.5l-7 7" />
-      </svg>
-    </a>
+    <nav className="il-links" aria-label="Community and games">
+      <a className="il-more il-discord" href="https://instruktlabs.com/discord/sheepdog-sim" target="_blank" rel="noopener" aria-label="Join Sheepdog Sim on Discord">Discord</a>
+      <a
+        className="il-more"
+        href="https://games.instruktlabs.com/?from=sheepdog-sim"
+        target="_blank"
+        rel="noopener"
+        aria-label={`${t('title.moreGames')} (Instrukt Labs)`}
+      >
+        <img src={MARK} alt="" width={22} height={22} />
+        <span>{t('title.moreGames')}</span>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="M3.5 2.5h6v6M9.5 2.5l-7 7" />
+        </svg>
+      </a>
+    </nav>
   );
 }
