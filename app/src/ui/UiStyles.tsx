@@ -35,8 +35,17 @@ canvas { display: block; touch-action: none; }
 /* 24 px of target around small text. A mis-tap here leaves a game that was slow to load. */
 .herd-title-links a { display: inline-flex; align-items: center; min-height: 24px; color: var(--herd-ink); text-underline-offset: 3px; }
 .herd-title-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.herd-title-links--more { gap: 0 16px; margin-top: 8px; font-size: 12px; }
-.herd-title-links--more span { flex-basis: 100%; text-align: center; }
+/* The shared Instrukt Labs button, the same in every game. Only its place is set here. */
+.il-more { position: fixed; z-index: var(--il-z, 50); top: calc(var(--il-top, 16px) + env(safe-area-inset-top, 0px)); right: calc(var(--il-right, 16px) + env(safe-area-inset-right, 0px)); bottom: auto; left: auto; display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: auto; min-width: 0; height: 44px; margin: 0; padding: 0 14px 0 11px; border: 1px solid #ffffff38; border-radius: 10px; background: #15191d; color: #fff; font: 600 15px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: normal; text-transform: none; text-decoration: none; text-shadow: none; white-space: nowrap; opacity: 1; cursor: pointer; pointer-events: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+.il-more:hover { border-color: #ffffff8c; background: #20262b; color: #fff; }
+.il-more:focus-visible { outline: 2px solid #ff7a1a; outline-offset: 3px; }
+.il-more img { display: block; width: 22px; height: 22px; margin: 0; }
+.il-more svg { display: block; width: 11px; height: 11px; opacity: .7; }
+/* Matched to this game's own buttons (games/button/themes.mjs). */
+.il-more { padding: 0 18px 0 9px; border-color: rgba(92,72,47,.42); border-radius: 999px; background: rgba(244,234,215,.92); color: #30281f; font: 400 16px/1 Piazzolla, Georgia, serif; letter-spacing: .06em; }
+.il-more:hover { border-color: #745a3a; background: #f4ead7; color: #30281f; }
+.il-more img { box-sizing: content-box; width: 20px; height: 20px; padding: 4px; border-radius: 8px; background: #15191d; }
+.herd-boot .il-more { --il-top: 24px; --il-right: 24px; }
 /* No transform transition. The cue is now written every frame, and a 150ms
    interpolation retargeted each frame never lands - it trails the camera and
    rubber-bands. Opacity still eases, because that changes only on state. */
@@ -131,6 +140,11 @@ canvas { display: block; touch-action: none; }
    tinguishable from it; anything softer fails. So this line is legible
    first, and the strong element stays for the screen reader, not the eye. */
 .herd-identity strong { color: inherit; font-weight: inherit; }
+/* The whole line is one button, with a pencil and a plain instruction, so the name reads
+   as something a player can change. */
+.herd-button.herd-identity-change { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--herd-s3); max-width: min(92vw, 560px); min-width: 0; padding: 10px 20px; font-size: 16px; letter-spacing: normal; }
+.herd-identity-change__action { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px; }
+.herd-identity-change svg { width: 15px; height: 15px; flex: none; }
 /* The halo is set here rather than inherited: the user-agent stylesheet
    resets text-shadow on <button>, so this was the one word on the identity
    row standing on bare grass while everything beside it had a ground. */
@@ -138,7 +152,9 @@ canvas { display: block; touch-action: none; }
 .herd-text-button:focus-visible, .herd-name-input:focus-visible { outline: 3px solid rgba(47,105,183,.55); outline-offset: 2px; }
 .herd-bark-button:focus-visible, .herd-camera-button:focus-visible, .herd-sprint-button:focus-visible { outline: 3px solid rgba(47,105,183,.55); outline-offset: 3px; }
 .herd-text-button:disabled { opacity: .5; cursor: default; }
-.herd-identity-editor { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--herd-s1); max-width: min(92vw, 430px); }
+.herd-identity-editor { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--herd-s2); max-width: min(92vw, 560px); color: var(--herd-ink); text-shadow: var(--herd-halo); }
+.herd-identity-editor label { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--herd-s2); }
+.herd-identity-editor .herd-button { min-width: 0; padding: 10px 20px; }
 .herd-name-input { width: min(220px, 54vw); min-height: var(--herd-target); border: 1px solid var(--herd-line); border-radius: var(--herd-round); padding: 9px 14px; background: var(--herd-paper-glass); }
 .herd-identity-message { flex-basis: 100%; color: var(--herd-ink-soft); font-size: var(--herd-small); }
 .herd-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -455,6 +471,7 @@ canvas { display: block; touch-action: none; }
 [data-reduced-motion=true] *, [data-reduced-motion=true] *::before, [data-reduced-motion=true] *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
 @media (max-width: 560px) {
+  .herd-boot .il-more { --il-top: 16px; --il-right: 16px; }
   /* The question on one line and both answers on the next, never three rows. */
   .herd-language-offer span { flex-basis: 100%; }
   .herd-nameplate-badge { font-size: 14px; padding: 5px 14px 6px; }
@@ -498,7 +515,6 @@ html:not(:lang(en)) .herd-panel__header .herd-icon-button { flex: none; width: a
   .herd-title-card .herd-title-lockup { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--herd-s3); }
   .herd-title-card .herd-size-row { padding-block: 0; }
   .herd-title-card .herd-title-links { margin-top: 0; }
-  .herd-title-links--more span { flex-basis: auto; }
 }
 /* A landscape phone has the width and not the height: the result on the left and its
    actions on the right, where no list of times can push them out of view. */
@@ -506,6 +522,15 @@ html:not(:lang(en)) .herd-panel__header .herd-icon-button { flex: none; width: a
   .herd-panel--completion { width: min(92vw, 680px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); column-gap: var(--herd-s6); padding-block: var(--herd-s5); }
   .herd-panel--completion > * { grid-column: 1; }
   .herd-panel--completion > .herd-panel-actions { grid-column: 2; grid-row: 1 / span 4; align-self: start; position: sticky; top: var(--herd-s5); margin-top: 0; }
+}
+/* The More games button: a short wide screen has room beside the menu at the bottom. Where the
+   menu fills the whole screen the button gets a strip of its own under it. */
+@media (max-height: 500px) and (min-width: 701px) {
+  .herd-boot .il-more { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-height: 700px) and (max-width: 560px), (max-height: 500px) and (max-width: 700px) {
+  .herd-boot .il-more { top: auto; right: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(50%); }
+  .herd-boot .herd-title-card { max-height: calc(100vh - var(--herd-title-room) - 46px); max-height: calc(100dvh - var(--herd-title-room) - 46px); margin-bottom: 46px; }
 }
 /* A folding phone's cover screen is 280 wide, 4 px short of the sizes at their usual width. */
 @media (max-width: 300px) {

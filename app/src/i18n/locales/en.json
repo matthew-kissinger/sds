@@ -30,16 +30,16 @@
   "title.times": "Times",
   "title.about": "About the game",
   "title.help": "Controls and help",
-  "title.moreFrom": "More from Instrukt Labs",
+  "title.moreGames": "More games",
 
   "offer.prompt": "Play in English?",
   "offer.accept": "Yes",
   "offer.decline": "No thanks",
 
   "identity.nameLabel": "Leaderboard name",
-  "identity.runningAs": "Running as {name}",
-  "identity.edit": "Edit",
-  "identity.connecting": "Choosing a running name",
+  "identity.runningAs": "Playing as {name}",
+  "identity.edit": "Change name",
+  "identity.connecting": "Choosing your name",
   "identity.unavailable": "Online times unavailable",
 
   "hud.runTime": "Run time",

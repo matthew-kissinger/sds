@@ -30,7 +30,7 @@
   "title.times": "Rekod",
   "title.about": "Tentang permainan",
   "title.help": "Kawalan dan bantuan",
-  "title.moreFrom": "Lagi daripada Instrukt Labs",
+  "title.moreGames": "Permainan lain",
 
   "offer.prompt": "Main dalam Bahasa Melayu?",
   "offer.accept": "Ya",
@@ -38,7 +38,7 @@
 
   "identity.nameLabel": "Nama di papan pendahulu",
   "identity.runningAs": "Bermain sebagai {name}",
-  "identity.edit": "Sunting",
+  "identity.edit": "Tukar nama",
   "identity.connecting": "Memilih nama pemain",
   "identity.unavailable": "Rekod masa dalam talian tidak tersedia",
 

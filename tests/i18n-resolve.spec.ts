@@ -121,7 +121,7 @@ describe('translation', () => {
   });
 
   it('leaves a hole it was not given a value for, so markup can be cut at it', () => {
-    expect(translate('identity.runningAs').split('{name}')).toEqual(['Running as ', '']);
+    expect(translate('identity.runningAs').split('{name}')).toEqual(['Playing as ', '']);
   });
 
   it('chooses the singular by the language rule', () => {

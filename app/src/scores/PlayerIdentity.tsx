@@ -27,16 +27,18 @@ export function PlayerIdentity() {
     return (
       <form className="herd-identity-editor" onSubmit={(event) => { event.preventDefault(); void save(); }}>
         <label>
-          <span className="herd-visually-hidden">{t('identity.nameLabel')}</span>
+          <span>{t('identity.nameLabel')}</span>
           <input
             className="herd-name-input"
             value={name}
+            autoFocus
+            onFocus={(event) => event.target.select()}
             maxLength={20}
             autoComplete="nickname"
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <button type="submit" className="herd-text-button" disabled={renaming}>{t('common.save')}</button>
+        <button type="submit" className="herd-button" disabled={renaming}>{t('common.save')}</button>
         <button type="button" className="herd-text-button" onClick={() => setEditing(false)}>{t('common.cancel')}</button>
         {message ? <span className="herd-identity-message" role="status">{message}</span> : null}
       </form>
@@ -47,10 +49,15 @@ export function PlayerIdentity() {
   return (
     <div className="herd-identity" aria-live="polite">
       {identity ? (
-        <>
+        <button type="button" className="herd-button herd-button--quiet herd-identity-change" onClick={() => setEditing(true)}>
           <span>{nameBefore}<strong>{identity.displayName}</strong>{nameAfter}</span>
-          <button type="button" className="herd-text-button" onClick={() => setEditing(true)}>{t('identity.edit')}</button>
-        </>
+          <span className="herd-identity-change__action">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2.5 13.5l.7-3 7.6-7.6a1.4 1.4 0 0 1 2 0l.3.3a1.4 1.4 0 0 1 0 2l-7.6 7.6z" />
+            </svg>
+            {t('identity.edit')}
+          </span>
+        </button>
       ) : (
         <span>{t(status === 'connecting' ? 'identity.connecting' : 'identity.unavailable')}</span>
       )}

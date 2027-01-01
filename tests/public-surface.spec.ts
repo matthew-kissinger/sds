@@ -28,17 +28,16 @@ describe('public version 3 surface', () => {
     expect(html).toContain('Loading game code');
   });
 
-  it('links the sibling sites from both title screens, never this one', () => {
-    const wanted = ['https://instruktlabs.com/', 'https://skisim.app/', 'https://objekt62.com/', 'https://spermwhalesim.com/'];
-    const rows = [
-      read('app/index.html').match(/<nav class="[^"]*" aria-label="More from Instrukt Labs">([\s\S]*?)<\/nav>/)?.[1] ?? '',
-      read('app/src/ui/Boot.tsx').match(/<nav className="[^"]*" aria-label=\{t\('title\.moreFrom'\)\}>([\s\S]*?)<\/nav>/)?.[1] ?? '',
-    ];
-    for (const row of rows) {
-      expect([...row.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual(wanted);
-      expect(row).toContain('Midnight Zone');
-    }
-    expect(JSON.parse(read('app/src/i18n/locales/en.json'))['title.moreFrom']).toBe('More from Instrukt Labs');
+  it('offers the games site from both title screens and lists no single game', () => {
+    const games = 'https://games.instruktlabs.com/?from=sheepdog-sim';
+    const shell = read('app/index.html').match(/<nav class="[^"]*" aria-label="More from Instrukt Labs">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+    expect([...shell.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual([games, 'https://instruktlabs.com/']);
+    const button = read('app/src/ui/MoreGames.tsx');
+    expect(button).toContain(`href="${games}"`);
+    expect(button).toContain('target="_blank"');
+    const boot = read('app/src/ui/Boot.tsx');
+    expect(boot).toContain('{sceneReady && !leaving && !showTimes ? <MoreGames /> : null}');
+    for (const source of [boot, shell]) expect(source).not.toMatch(/skisim\.app|objekt62\.com|spermwhalesim\.com/);
   });
 
   it('keeps source and license notices reachable from the game settings', () => {

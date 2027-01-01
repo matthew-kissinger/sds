@@ -59,7 +59,7 @@ try {
   await page.waitForTimeout(700);
   const camera = () => page.evaluate(() => globalThis.__cameraReceipt());
   const titleCamera = await camera();
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByRole('button', { name: 'Change name' }).click();
   const name = page.getByRole('textbox', { name: 'Leaderboard name' });
   await name.fill(''); await name.press('KeyC'); await name.press('KeyW');
   assert.equal(await name.inputValue(), 'cw');

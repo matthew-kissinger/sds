@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-31
+
+### Added
+
+- A More games button on the title screen opens the lab's games site in a new
+  tab. It replaces the row of links to single games and is gone during play.
+
+### Changed
+
+- The player's name on the title screen is one button with a pencil and the
+  words Change name. The editor shows its label and selects the current name.
+
 ## [3.11.3] - 2026-12-06
 
 ### Fixed

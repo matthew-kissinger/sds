@@ -30,7 +30,7 @@
   "title.times": "Temps",
   "title.about": "À propos du jeu",
   "title.help": "Commandes et aide",
-  "title.moreFrom": "Autres sites d’Instrukt Labs",
+  "title.moreGames": "Plus de jeux",
 
   "offer.prompt": "Jouer en français ?",
   "offer.accept": "Oui",
@@ -38,7 +38,7 @@
 
   "identity.nameLabel": "Nom au classement",
   "identity.runningAs": "Tu joues sous le nom {name}",
-  "identity.edit": "Modifier",
+  "identity.edit": "Changer de nom",
   "identity.connecting": "Choix d’un nom de joueur",
   "identity.unavailable": "Temps en ligne indisponibles",
 

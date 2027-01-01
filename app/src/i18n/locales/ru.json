@@ -30,7 +30,7 @@
   "title.times": "Результаты",
   "title.about": "Об игре",
   "title.help": "Управление и помощь",
-  "title.moreFrom": "Другие проекты Instrukt Labs",
+  "title.moreGames": "Другие игры",
 
   "offer.prompt": "Играть на русском?",
   "offer.accept": "Да",
@@ -38,7 +38,7 @@
 
   "identity.nameLabel": "Имя в таблице лидеров",
   "identity.runningAs": "Твоё имя: {name}",
-  "identity.edit": "Изменить",
+  "identity.edit": "Сменить имя",
   "identity.connecting": "Подбираем имя для забегов",
   "identity.unavailable": "Онлайн-результаты недоступны",
 

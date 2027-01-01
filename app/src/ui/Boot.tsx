@@ -12,6 +12,7 @@ import { LeaderboardPanel } from '@app/scores/LeaderboardPanel';
 import { bootPercent, bootStatus } from '@app/boot/progress';
 import { takePlayPathStart } from '@app/boot/playPath';
 import { useLocale, useT } from '@app/i18n/store';
+import { MoreGames } from './MoreGames';
 import { LanguageOfferLine, TitleLanguagePicker } from './LanguagePicker';
 
 export function Boot({
@@ -176,14 +177,8 @@ export function Boot({
           <a href="/about">{t('title.about')}{englishPage}</a>
           <a href="/support">{t('title.help')}{englishPage}</a>
         </nav>
-        <nav className="herd-title-links herd-title-links--more" aria-label={t('title.moreFrom')}>
-          <span>{t('title.moreFrom')}</span>
-          <a href="https://instruktlabs.com/">instruktlabs.com</a>
-          <a href="https://skisim.app/">ski sim</a>
-          <a href="https://objekt62.com/">OBJEKT 62</a>
-          <a href="https://spermwhalesim.com/">Midnight Zone</a>
-        </nav>
       </main>
+      {sceneReady && !leaving && !showTimes ? <MoreGames /> : null}
       {showTimes ? (
         <LeaderboardPanel initialFlockSize={flockSize} onClose={closeTimes} />
       ) : null}

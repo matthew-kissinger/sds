@@ -92,13 +92,13 @@ try {
   });
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(appUrl, { waitUntil: 'domcontentloaded' });
-  await page.getByText('Running as').waitFor();
+  await page.getByText('Playing as').waitFor();
   await page.locator('.herd-boot[data-ready="true"]').waitFor({ timeout: 120_000 });
   await page.waitForTimeout(1_500);
   console.log('score identity ready');
   await page.screenshot({ path: 'captures/solo-times-title.png' });
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Change name' }).click();
   await page.getByLabel('Leaderboard name').fill('MeadowRunner');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByText('MeadowRunner', { exact: true }).waitFor();
