@@ -28,12 +28,14 @@ describe('public version 3 surface', () => {
     expect(html).toContain('Loading game code');
   });
 
-  it('offers the games site from both title screens and lists no single game', () => {
+  it('offers the games site and Sheepdog Sim Discord from both title screens', () => {
     const games = 'https://games.instruktlabs.com/?from=sheepdog-sim';
+    const discord = 'https://instruktlabs.com/discord/sheepdog-sim';
     const shell = read('app/index.html').match(/<nav class="[^"]*" aria-label="More from Instrukt Labs">([\s\S]*?)<\/nav>/)?.[1] ?? '';
-    expect([...shell.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual([games, 'https://instruktlabs.com/']);
+    expect([...shell.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])).toEqual([games, discord, 'https://instruktlabs.com/']);
     const button = read('app/src/ui/MoreGames.tsx');
     expect(button).toContain(`href="${games}"`);
+    expect(button).toContain(`href="${discord}"`);
     expect(button).toContain('target="_blank"');
     const boot = read('app/src/ui/Boot.tsx');
     expect(boot).toContain('{sceneReady && !leaving && !showTimes ? <MoreGames /> : null}');
